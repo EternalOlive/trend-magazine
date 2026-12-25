@@ -1,0 +1,59 @@
+{
+  "date": "2026-05-31",
+  "collected": 501,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@beanpicker",
+      "displayName": "beanpicker",
+      "text": "아 사진이 진짜 너무 다 귀여워 ㅠㅠㅋㅋㅋㅋ",
+      "quotedText": "“서울숲에서 열린 ‘제1회 우리강산 푸르게 푸르게 숲속 개꿀잠대회’에서 참가자들이 반려견과 잠을 청하고 있다.”(기사읽기: \nhttps://\nv.daum.net/v/202605311426\n17769\n…)",
+      "retweets": 6100,
+      "likes": 9900,
+      "images": [
+        "https://pbs.twimg.com/media/HJotTcYaYAAGx7X?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJotTcaacAA5Qg-?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJotTceaYAEOzUy?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJotTcUaUAAZSp2?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJn_7C_bQAA-koF?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/beanpicker/status/2061009594865053852",
+      "timestamp": 1780217953,
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "유한킴벌리 \"우리강산 푸르게 푸르게\"(1984년~)가 서울숲에서 반려견과 함께 낮잠 자는 \"제1회 숲속 개꿀잠대회\"를 기획, RT 6,100·좋아요 4만. 40년 환경 캠페인 자산을 반려동물·힐링 트렌드와 결합해 MZ 참여형 오프라인 이벤트로 재점화한 브랜드 롱런 전략."
+    },
+    {
+      "handle": "@quiet_corner26",
+      "displayName": "방구석",
+      "text": "교토식 화법인지 아닌지 애매한 서울시 야외도서관 현수막",
+      "quotedText": "",
+      "retweets": 4700,
+      "likes": 9200,
+      "images": [
+        "https://pbs.twimg.com/media/HJlcHwRbsAADwxO?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/quiet_corner26/status/2060779600561787026",
+      "timestamp": 1780163118,
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "서울시가 야외도서관 운영 결과를 \"책 분실 하루 평균 0.36권 / 시민 여러분 자랑스럽습니다!\"로 대형 현수막화, RT 4,700·좋아요 2.5만. 부정 지표(분실)를 긍정 칭찬으로 역전시킨 공공기관의 교토식 메시지 캠페인."
+    },
+    {
+      "handle": "@wjyexb",
+      "displayName": "왕탁주",
+      "text": "영상 촬영 기법을 카테고리별로 볼 수 있는 사이트! 해당 영상의 디렉터나 기법 등도 자세히 나와있어서 정보 파먹기 가능\n\n@ eyecanndy\n\nhttps://\neyecannndy.com",
+      "quotedText": "",
+      "retweets": 1400,
+      "likes": 3600,
+      "images": [
+        "https://pbs.twimg.com/media/HJk6ZFfaYAA96FA?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJk6ZFYbMAAuQVC?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJk6ZFWbMAAnxPz?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/wjyexb/status/2060742511745015837",
+      "timestamp": 1780154276,
+      "category": "크리에이티브 툴/앱 트렌드",
+      "biscitPoint": "영상 촬영 기법을 감독·DOP·컬러리스트·튜토리얼 링크까지 카테고리별로 정리한 eyecannndy.com 공유, RT 1,400·좋아요 7,500. 영상 기획·레퍼런스 수집 workflow를 한 곳에서 해결하는 크리에이티브 리서치 툴."
+    }
+  ]
+}

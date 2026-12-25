@@ -1,0 +1,38 @@
+{
+  "date": "2026-04-24",
+  "collected": 1008,
+  "recommended": 2,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@cosmenokokoa",
+      "displayName": "koa ★ ໒꒱",
+      "text": "아니개웃기네 스크럽대디 마케팅계정에 임테기 영상 올라온거 보고 헐 계정 담당자분 계실하셨나 했는데 \n>>스크럽베이비 출시<< ㅇㅈㄹ 아 개웃기다",
+      "retweets": 7600,
+      "likes": 23000,
+      "images": [
+        "https://pbs.twimg.com/media/HGq2ja0bcAAUsOu?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HGq2ja7bMAAJL1w?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/cosmenokokoa/status/2047649705895850127",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "스크럽대디가 공식 마케팅 계정에 임신테스트기 영상을 올려 \"담당자 교체됐나?\" 반응을 유도한 뒤 스크럽베이비 신제품 출시를 공개하는 미끼-공개 티저 전략. RT 7,600 · 좋아요 23,000"
+    },
+    {
+      "handle": "@citrus_snowcat",
+      "displayName": "제주감귤(랜선효도)",
+      "text": "바르셀로나 미식그룹 호프만(Hofmann), 첫 해외 매장으로 서울 강남 \n\nhttps://\nn.news.naver.com/mnews/article/\n020/0003715071\n…\n\n오는 5월 4일 강남구에 파티세리 오픈\n40년 역사의 바르셀로나 아티장 페이스트리 명가",
+      "retweets": 3700,
+      "likes": 3100,
+      "images": [
+        "https://pbs.twimg.com/media/HGpRgi4a8AAnXuQ?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HGpRh2KbYAArvfQ?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/citrus_snowcat/status/2047538630114279676",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "40년 역사의 바르셀로나 아티장 페이스트리 명가 호프만(Hofmann)이 첫 해외 진출지로 서울 강남을 선택. 172만 조회수의 소비자 자발 확산. RT 3,700 · 좋아요 3,100"
+    }
+  ]
+}

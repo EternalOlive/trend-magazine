@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화면 둘러보기 · Trend Magazine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;letter-spacing:-.03em;color:#172234;display:grid;grid-template-columns:244px 1fr;height:100dvh}
+aside{padding:20px 13px;background:#f5f6f9;border-right:1px solid #e1e4eb;overflow:auto}
+h1{font-size:19px;letter-spacing:-.05em;margin:0 10px 16px}h1 span{color:#2765dc}
+h2{color:#727989;font-size:12px;margin:18px 10px 6px}
+a,button,select{font:inherit;letter-spacing:inherit;border:0;color:inherit;cursor:pointer;text-decoration:none}
+aside a{display:flex;align-items:center;padding:9px 10px;gap:10px;border-radius:9px;font-weight:600}
+aside a:hover{background:#e9edf5}aside a.active{background:#245bc8;color:white}
+aside b{font:600 12px monospace;opacity:.7}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+header{padding:14px 20px;border-bottom:1px solid #e1e4eb}
+.row{display:flex;gap:10px;align-items:center}strong{font-size:18px;margin-right:auto}
+header a,button,select{padding:7px 12px;border-radius:8px;background:#eff2f7;font-size:13px;font-weight:600}
+p{margin:5px 0 0;color:#5c6576;font-size:13px;word-break:keep-all}
+nav{display:flex;gap:5px;overflow:auto;margin-top:10px;padding-bottom:3px}
+nav:empty{display:none}nav button{white-space:nowrap}nav .active{background:#18283d;color:white}
+section{position:relative;overflow:auto;flex:1;background:#e7e9ef}
+iframe{width:100%;height:100%;border:none;background:white;display:block}
+section.single iframe{width:1080px;height:1350px;margin:0 auto}
+select{display:none;max-width:100%}details{color:#687183;margin:22px 9px;font-size:12px}summary{cursor:pointer}
+@media(max-width:830px){body{grid-template-columns:1fr}aside{display:none}select{display:block;width:100%;margin-bottom:8px}header{padding:10px 12px}strong{font-size:15px}p{font-size:12px}}
+</style>
+<aside><h1><span>TM</span> 화면 둘러보기</h1><div id="list"></div>
+<details><summary>파일 분류 기준</summary><p>실행 화면과 개별 카드를 모두 모았습니다. 웹앱 소스와 실행본은 같은 항목으로 묶었습니다. 시스템 메타데이터, 라이브러리 도구, 오류 페이지는 메뉴에서 분리했습니다.</p></details></aside>
+<main><header><select aria-label="화면 선택"></select><div class="row"><strong></strong><a target="_blank" rel="noopener">새 탭 ↗</a></div><p></p><nav></nav></header>
+<section><iframe title="선택한 화면"></iframe></section></main>
+<script>
+const el=s=>document.querySelector(s), frame=el("iframe"),menu=el("select"),area=el("section");
+const num=n=>String(n+1).padStart(2,"0");
+function fit(){
+  frame.style.zoom=area.classList.contains("single")?Math.min(1,area.clientWidth/1080,area.clientHeight/1350):"";
+}
+window.onresize=fit;
+fetch("/screens.json").then(r=>r.json()).then(items=>{
+  let last="";
+  items.forEach((x,i)=>{
+    if(last!==x.group){const title=document.createElement("h2");title.textContent=last=x.group;el("#list").append(title)}
+    const a=document.createElement("a");a.href="#"+num(i);a.innerHTML="<b>"+num(i)+"</b>"+x.title;el("#list").append(a);
+    menu.add(new Option(num(i)+"  "+x.title,num(i)));
+  });
+  menu.onchange=()=>location.hash=menu.value;
+  function show(){
+    const [id,part]=location.hash.slice(1).split("-");
+    const i=items[Number(id)-1]?Number(id)-1:0,x=items[i],n=x.urls[Number(part)]?Number(part):0;
+    menu.value=num(i);document.querySelectorAll("aside a").forEach((a,j)=>a.classList.toggle("active",i===j));
+    el("strong").textContent=num(i)+"  "+x.title;el("header p").textContent=x.desc;
+    el("nav").replaceChildren();
+    if(x.urls.length>1)x.urls.forEach((url,j)=>{
+      const b=document.createElement("button"),file=url.split("/").pop().replace(".html","");
+      b.textContent=file==="index"?"전체":url.includes("/dec22/")?url.split("/").at(-2).slice(3)+" "+file:file;
+      b.title=url;b.onclick=()=>location.hash=num(i)+"-"+j;
+      if(n===j)b.className="active";el("nav").append(b);
+    });
+    const url=x.urls[n];el("header a").href=url;
+    area.classList.toggle("single",x.urls.length>1&&!url.endsWith("index.html"));
+    fit();frame.src=url;
+    el("nav .active")?.scrollIntoView({inline:"nearest",block:"nearest"});
+  }
+  window.onhashchange=show;show();
+});
+</script></html>

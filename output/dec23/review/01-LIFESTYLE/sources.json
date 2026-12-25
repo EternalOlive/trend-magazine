@@ -1,0 +1,23 @@
+{
+  "topic": "https://www.instagram.com/the_edit.co.kr/p/DhR_N3rIBHM/",
+  "facts": [
+    "https://view.asiae.co.kr/article/smb-venture/2026122109114858842",
+    "https://kr.aving.net/news/articleView.html?idxno=1818394"
+  ],
+  "images": [
+    {
+      "file": "01.png",
+      "name": "모나미 제공 제품 사진 · 문구Art매거진 게재",
+      "page": "https://www.munguart.kr/news/articleView.html?idxno=943",
+      "original": "https://cdn.munguart.kr/news/photo/202612/943_1905_2611.png",
+      "note": "마카로 색칠하는 장면 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "02.png",
+      "name": "모나미 제공 제품 사진 · 아시아경제 게재",
+      "page": "https://view.asiae.co.kr/article/smb-venture/2026122109114858842",
+      "original": "https://cphoto.asiae.co.kr/listimglink/1/2026122109092752870_1797811768.png",
+      "note": "파우치와 마카 구성 · 게시 전 이용 조건 확인"
+    }
+  ]
+}

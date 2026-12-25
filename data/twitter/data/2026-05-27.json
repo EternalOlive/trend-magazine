@@ -1,0 +1,44 @@
+{
+  "date": "2026-05-27",
+  "collected": 644,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@popin_star",
+      "displayName": "Hoshi~",
+      "text": "피클 제외를하면 피클웩 스티커를 붙여줌",
+      "retweets": 8300,
+      "likes": 20000,
+      "images": ["https://pbs.twimg.com/media/HJTZmbhaYAAMmI_?format=jpg&name=medium"],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/popin_star/status/2059510190739947627",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "NOM'S 버거가 피클 제외 주문 시 포장지에 '피클웩' 캐릭터 스티커를 부착, RT 8,300·좋아요 2만. 고객의 조건부 요청을 캐릭터 언어로 맞춤 응대하는 포장 POS 위트 전략."
+    },
+    {
+      "handle": "@nannan_ing",
+      "displayName": "난난",
+      "text": "얘들아 동구밖은 발달장애인 고용해서 지속가능한 삶을 함께 꾸려나가는 사회적기업인거알지?  \n근데 거기다 제로웨이스트까지 목표하는거 알지? \n개쩌는 기업인거 알지?",
+      "retweets": 6700,
+      "likes": 14000,
+      "images": ["https://pbs.twimg.com/media/HJLDjKyagAAdf5-?format=jpg&name=medium"],
+      "quotedText": "다이소 동구밖 발포 텀블러 세척제 개조앙  x.com/cha23347151079…",
+      "tweetUrl": "https://x.com/nannan_ing/status/2059384711919567150",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "동구밖이 발달장애인 고용 사회적기업이면서 제로웨이스트까지 목표한다는 사실이 '개쩌는 기업인거 알지?' 3연속 공감 문구로 확산, RT 6,700·좋아요 1.4만. 사회적 미션과 환경 철학을 동시에 탑재한 브랜드가 소비자 자발 PR 대상이 된 사례."
+    },
+    {
+      "handle": "@sanho_210",
+      "displayName": "산호",
+      "text": "다이소 비즈키링 만들기 세트 보이면 꼭 사세요 ••• 하나에 천원이라는게 말않되.",
+      "retweets": 1500,
+      "likes": 3900,
+      "images": ["https://pbs.twimg.com/media/HJT-TxWaoAA7ujF?format=jpg&name=medium"],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/sanho_210/status/2059550552166629642",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "다이소 비즈키링 만들기 세트(1,000원)를 발견한 소비자가 '하나에 천원이라는게 말않되'로 자발 공유, RT 1,500·좋아요 3,900. DIY 액세서리 수요를 1,000원 단가로 흡수하는 다이소 틈새 신상 발굴."
+    }
+  ]
+}

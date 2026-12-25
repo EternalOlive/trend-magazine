@@ -1,0 +1,62 @@
+{
+  "date": "2026-05-25",
+  "collected": 512,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@p7i_qq",
+      "displayName": "윳",
+      "text": "괴담출근 웹툰 나온대요\n와 대박 언제요?\n1…\n한 달 뒤?\n다음 주\n\n이런 ㅁㅊ",
+      "quotedText": "",
+      "retweets": 10000,
+      "likes": 14000,
+      "images": [
+        "https://pbs.twimg.com/media/HJGG7JIaYAAGuek?format=jpg&name=medium"
+      ],
+      "hasVideo": false,
+      "videoThumbs": [],
+      "tweetUrl": "https://x.com/p7i_qq/status/2058574861275136119",
+      "timestamp": 1779637468,
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "카카오페이지·캐롯스튜디오가 소설 IP '괴담에 떨어져도 출근을 해야 하는구나'의 웹툰화를 발표하며 '한 달 뒤? 다음 주'로 예상을 뒤집는 전격 타이밍에 RT 1만·좋아요 1.4만 폭발. 팬 기대를 역이용한 단기 서프라이즈 티저가 자발 바이럴을 만드는 소설 IP 웹툰화 전략."
+    },
+    {
+      "handle": "@ddooongi",
+      "displayName": "뚱인데요",
+      "text": "작년에 뉴욕 한정판으로 나온 젤리캣 신상\n비둘기 인형 갖고싶음\n\n나 이렇게 맹하게 생겨서\n어딘가 돌아있는 녀석들이 좋음",
+      "quotedText": "",
+      "retweets": 4500,
+      "likes": 7500,
+      "images": [
+        "https://pbs.twimg.com/media/HJJ5M07bcAAw8--?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJJ5M1DbUAA1QY9?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJJ5M1EaoAAdyEg?format=jpg&name=medium"
+      ],
+      "hasVideo": false,
+      "videoThumbs": [],
+      "tweetUrl": "https://x.com/ddooongi/status/2058841247377436825",
+      "timestamp": 1779700979,
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "Jellycat이 뉴욕 한정판으로 출시한 비둘기 인형에 한국 소비자가 RT 4,500·좋아요 7,500으로 자발 반응. 글로벌 재입고 없이 현지 한정으로만 유통해 희소성 기반 욕망을 누적시키는 도시 한정 굿즈 전략."
+    },
+    {
+      "handle": "@morvonyang",
+      "displayName": "콩비니",
+      "text": "성심당 dcc점 한정 신메뉴\n 오렌지크럼블 7,000원\n\n모이스트 비스퀴 시트 \n+ 요거트휘핑가나슈\n+ 오렌지 마멀레이드 \n+ 크럼블\n조합이래\n\n출처 : 성심당dcc점 인스타",
+      "quotedText": "",
+      "retweets": 3200,
+      "likes": 1300,
+      "images": [
+        "https://pbs.twimg.com/media/HJKLxiBa0AAHyvB?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJKLxlrbMAAMlQg?format=jpg&name=medium"
+      ],
+      "hasVideo": false,
+      "videoThumbs": [],
+      "tweetUrl": "https://x.com/morvonyang/status/2058861666205598097",
+      "timestamp": 1779705847,
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "성심당 DCC점 한정 신메뉴 오렌지크럼블(7,000원)을 소비자가 자발 발굴·공유해 RT 3,200·좋아요 1,300. 지점 한정 메뉴를 성분 조합 공개 방식으로 소비자가 직접 확산시키는 성심당 로컬 한정 라인업 전략."
+    }
+  ]
+}

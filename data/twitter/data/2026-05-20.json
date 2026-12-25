@@ -1,0 +1,40 @@
+{
+  "date": "2026-05-20",
+  "collected": 545,
+  "recommended": 2,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@bback_it_up",
+      "displayName": "짤백업용",
+      "text": "세상엔 두 종류의 사람이 있다",
+      "retweets": 8400,
+      "likes": 17000,
+      "images": [
+        "https://pbs.twimg.com/media/HIv6a_TbwAAC2jd?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/bback_it_up/status/2057013002415800440",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "카페 바르베라가 커피를 빨리 마시는 사람 vs 오래 마시는 사람을 'Two types of people' 포맷으로 비교 시각화, RT 8,400·좋아요 1.7만. 브랜드가 소비자의 일상 음용 패턴을 유머러스하게 포착해 공감 바이럴을 만드는 콘텐츠 마케팅 전략."
+    },
+    {
+      "handle": "@kimyeo_",
+      "displayName": "키묘",
+      "text": "아 ㅈㅉ 이거 살까 ….. ??\n날개 히퍼인데 원하는 곳에 붙일 수 있고 \n원하는 키링 날개에 달 수 있어서 너무 귀여븜\n\n색상은 화이트/블랙/딸기우유/민트 \n요렇게 있는데 다양해서 못 고르겠은",
+      "retweets": 2200,
+      "likes": 6900,
+      "images": [
+        "https://pbs.twimg.com/media/HIv5H-7aYAALEDq?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HIv5H_GbkAAbdSj?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HIv5H_CbUAAlebi?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HIvqMjCaYAA6laE?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HIvqMi8akAAd0VI?format=jpg&name=medium"
+      ],
+      "quotedText": "대박 날개 히퍼인데 폰에 붙이면\n키링 폰에 달 수 있어 ….. 이거 사야겠다\n날개모양이어서 더 귀여움\n\n\nhttp://\nchopsticks.market/product/34796",
+      "tweetUrl": "https://x.com/kimyeo_/status/2057011576008499463",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "heykid club의 날개 모양 폰케이스에 원하는 키링을 탈부착할 수 있는 '날개 히퍼' 소비자 자발 발견·공유, RT 2,200·좋아요 6,900. 기능성(키링 탈부착)+비주얼(날개 디자인)+소비자 커스터마이징을 결합한 굿즈 기획."
+    }
+  ]
+}

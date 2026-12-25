@@ -1,0 +1,49 @@
+{
+  "date": "2026-05-13",
+  "collected": 227,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@kkan91790",
+      "displayName": "깐붕",
+      "text": "아니미친 맛있어보여서 팀홀튼 전국매장찾아보는데 서울권에만있고 여기 팀홀튼오목뭐임????????",
+      "retweets": 9400,
+      "likes": 10000,
+      "images": [],
+      "quotedText": "팀홀튼 신메뉴\n\n아이스캡 라인업\n\n팥빙 아이스캡\n애망빙 아이스캡\n토마빙 아이스캡\n말차빙 아이스캡\n흑임자빙 아이스캡\n\n도넛 라인업\n\n인절미 크림 크룰러\n흑임자 크림 크룰러\n쑥 크림 크룰러\n인절미 팀빗\n씨앗 호떡 팀빗",
+      "tweetUrl": "https://x.com/kkan91790/status/2054482363426689470",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "팀홀튼이 아이스캡 베이스에 팥빙·말차빙·흑임자빙 등 한국 빙수 재료를 접목한 신메뉴 5종을 출시하자 '맛있어보여서 전국 매장 찾아봤다'는 소비자 반응이 RT 9,400·좋아요 1만. 해외 체인이 한국 로컬 빙수 문화를 시그니처 라인업에 현지화한 신메뉴 전략."
+    },
+    {
+      "handle": "@binglehaepi",
+      "displayName": "빙글",
+      "text": "하루동안 한 일을 영수증으로 만들어 \n저장하는 사이트입니다 …\n딩글에 오브젝트로 사용해보세요\n.\n.\n\nhttps://\noneuls-receipt.vercel.app",
+      "retweets": 9400,
+      "likes": 15000,
+      "images": [
+        "https://pbs.twimg.com/media/HILwkvJbAAAFTAu?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/binglehaepi/status/2054468900616876279",
+      "category": "크리에이티브 툴/앱 트렌드",
+      "biscitPoint": "하루 일과를 영수증 포맷(TO DONE)으로 변환해주는 웹 서비스 oneuls-receipt.vercel.app이 RT 9,400·좋아요 1.5만으로 바이럴. 영수증 UI를 브랜드 경험 요약 포맷으로 전용하는 아이디어 — 캠페인 결산·소비자 여정 시각화에 직접 응용 가능한 포맷 트렌드."
+    },
+    {
+      "handle": "@parkboojm",
+      "displayName": "바정민",
+      "text": "오 얼굴 일본 개봉하네\n일본에서도 顔(카오) = 얼굴로 개봉하는데 묘하게 한글로 얼굴이라고 보이게 디자인한거 같음. 멋있다 어케 만든거임?",
+      "retweets": 6400,
+      "likes": 20000,
+      "images": [
+        "https://pbs.twimg.com/media/HIKDTqpakAAmyWZ?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HIKDTpgbEAA7wYe?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/parkboojm/status/2054348756074762685",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "한국 영화 '얼굴(THE UGLY)'이 일본 개봉 시 제목 顔(かお) 한자를 한글 '얼굴'처럼 보이도록 설계한 포스터를 소비자가 '어케 만든거임?'으로 자발 감탄, RT 6,400·좋아요 2만. 한자와 한글의 시각적 유사성을 이용해 양국 관객에게 동시 작동하는 크로스컬처 타이포그래피 전략."
+    }
+  ]
+}

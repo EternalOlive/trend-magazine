@@ -1,0 +1,30 @@
+{
+  "topic": "https://www.instagram.com/the_edit.co.kr/p/DhRkcG6GP4y/",
+  "facts": [
+    "https://www.youtube.com/watch?v=SQiwn2MGL-w",
+    "https://www.yna.co.kr/amp/view/AKR20261223030000017"
+  ],
+  "images": [
+    {
+      "file": "01.jpg",
+      "name": "닌텐도·소니 픽처스 영화 포스터 · 연합뉴스 게재",
+      "page": "https://www.yna.co.kr/amp/view/AKR20261223030000017",
+      "original": "https://img3.yna.co.kr/etc/inner/KR/2026/12/23/AKR20261223030000017_01_i_P4.jpg",
+      "note": "세로 포스터 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "02.jpg",
+      "name": "소니픽쳐스코리아 공식 유튜브",
+      "page": "https://www.youtube.com/watch?v=SQiwn2MGL-w",
+      "original": "https://i.ytimg.com/vi/SQiwn2MGL-w/maxresdefault.jpg",
+      "note": "한국어 예고편 썸네일 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "03.jpg",
+      "name": "해외 공식 예고편 유튜브",
+      "page": "https://www.youtube.com/watch?v=nij2SeF120M",
+      "original": "https://i.ytimg.com/vi/nij2SeF120M/maxresdefault.jpg",
+      "note": "영문 예고편 썸네일 · 게시 전 이용 조건 확인"
+    }
+  ]
+}

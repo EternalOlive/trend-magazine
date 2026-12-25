@@ -1,0 +1,34 @@
+{
+  "date": "2026-04-12",
+  "collected": 405,
+  "recommended": 2,
+  "tweets": [
+    {
+      "handle": "@daylight_hy_",
+      "displayName": "",
+      "text": "한국사람들 ㅈㅉ 대박이다 공포영화보고 한밤중에 실제괴담장소 찾아가기< 이거 실화에요? 살목지 귀신들 방빼야겠다 관광명소 다됨",
+      "retweets": 9800,
+      "likes": 22000,
+      "images": [
+        "https://pbs.twimg.com/media/HFqrhdsbEAAV7gO?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFqrhdtbMAALtq-?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/daylight_hy_/status/2043154657640652994",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "공포영화 개봉 직후 한밤중 살목지 방문 인증이 RT 9,800으로 퍼지며 자연발생 관광 명소화, 콘텐츠 IP가 실제 로케이션을 브랜딩하는 소비자 주도 패턴."
+    },
+    {
+      "handle": "@tired_neerg",
+      "displayName": "록초",
+      "text": "댜이소가 왜이리 영롱해!!",
+      "retweets": 6100,
+      "likes": 23000,
+      "images": [
+        "https://pbs.twimg.com/media/HFrNxbTbEAAyPjE?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/tired_neerg/status/2043171640062992644",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "다이소 1,000원짜리 캐릭터 유포지 스티커에 대한 자발적 감탄이 RT 6,100·좋아요 2.3만으로 퍼지며, 가성비 브랜드의 비주얼 굿즈가 SNS 바이럴 단위로 작동하는 패턴."
+    }
+  ]
+}

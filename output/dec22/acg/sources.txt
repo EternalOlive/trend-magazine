@@ -1,0 +1,2 @@
+https://www.nike.com/kr/ACG
+{'landscape': 'https://static.nike.com/a/images/f_auto,cs_srgb/w_1920,c_limit/399e624a-bcb7-4b66-95fa-09ab627431a5/acg-all-conditions-gear-%EC%A0%84%EC%B2%9C%ED%9B%84-%EC%9A%A9%ED%92%88.png', 'portrait': 'https://static.nike.com/a/images/f_auto,cs_srgb/w_1920,c_limit/399e624a-bcb7-4b66-95fa-09ab627431a5/acg-all-conditions-gear-%EC%A0%84%EC%B2%9C%ED%9B%84-%EC%9A%A9%ED%92%88.png'}

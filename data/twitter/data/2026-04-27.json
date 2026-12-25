@@ -1,0 +1,52 @@
+{
+  "date": "2026-04-27",
+  "collected": 290,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@foodie_archive",
+      "displayName": "음식정보봇",
+      "text": "폴바셋 라벤더 아이스크림 전국 판매 확정\n색깔 영롱하고 라벤더 느낌 달달향긋하니까 근처에 폴바셋 있으면 드셔보세요 꼭",
+      "retweets": 8100,
+      "likes": 5000,
+      "images": [
+        "https://pbs.twimg.com/media/HG5Nm6TaEAEarig?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HG5NnA6aQAA44WK?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/foodie_archive/status/2048660217194590629",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "폴바셋이 라벤더 아이스크림 전국 판매를 확정하자 소비자의 자발 추천 포스팅이 RT 8,100건, 좋아요 5,000건 바이럴. \"색깔 영롱하고 달달향긋하다\"는 감각 묘사가 클릭 트리거."
+    },
+    {
+      "handle": "@nihongowacaran",
+      "displayName": "고양이 트윗 번역계猫ポスト翻訳垢",
+      "text": "고양이 강제 휴식 앱을 만들었어요!\nSNS를 너무 많이 하면 고양이가 나타나 화면을 점령합니다",
+      "retweets": 5000,
+      "likes": 5100,
+      "images": [
+        "https://pbs.twimg.com/amplify_video_thumb/2048215448018415617/img/75iUe5jRLBwH_h3w.jpg",
+        "https://pbs.twimg.com/amplify_video_thumb/2048215448018415617/img/75iUe5jRLBwH_h3w.jpg?format=jpg&name=medium"
+      ],
+      "quotedText": "고양이ちゃん의 강제 휴식 앱을 만들었어요!  \nSNS를 너무 많이 하면 고양이ちゃん이 나타나서 화면을 점령해요🫪",
+      "tweetUrl": "https://x.com/nihongowacaran/status/2048605555128680688",
+      "category": "크리에이티브 툴/앱 트렌드",
+      "biscitPoint": "SNS 과다 사용 시 고양이가 화면을 점령해 강제로 휴식시키는 앱이 RT 5,000건, 좋아요 5,100건 바이럴. 디지털 피로를 \"강제\"가 아닌 \"귀여운 개입\"으로 해결하는 UX 접근."
+    },
+    {
+      "handle": "@foodie_archive",
+      "displayName": "음식정보봇",
+      "text": "미쳤다 데미소다 신상 자두맛 등장...",
+      "retweets": 3600,
+      "likes": 4200,
+      "images": [
+        "https://pbs.twimg.com/media/HG60aMQaAAEuQ9K?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/foodie_archive/status/2048773322280943649",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "데미소다가 자두맛 신상을 출시하자 \"미쳤다\"는 소비자 반응이 RT 3,600건, 좋아요 4,200건 바이럴. 복고 탄산 브랜드의 이색 신맛 확장이 MZ 반응을 이끈 신호."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "topic": "https://www.instagram.com/hipkr_/reel/DhRT3wszT9j/",
+  "facts": [
+    "https://www.yna.co.kr/view/AKR20261223038500005",
+    "https://news.sbs.co.kr/news/endPage.do?newsId=N1008906807"
+  ],
+  "images": [
+    {
+      "file": "01.jpg",
+      "name": "티빙 컴백 티저 · SBS연예뉴스 게재",
+      "page": "https://news.sbs.co.kr/news/endPage.do?newsId=N1008906807",
+      "original": "https://img.sbs.co.kr/newsnet/etv/upload/2026/12/23/30001107940_1280.jpg",
+      "note": "티저 모음 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "02.jpg",
+      "name": "티빙 제공 · 톱스타뉴스 게재",
+      "page": "https://www.topstarnews.net/news/articleView.html?idxno=16307698",
+      "original": "https://cdn.topstarnews.net/news/photo/202612/16307698_2125463_2237.jpg",
+      "note": "컴백 티저의 밤 장면 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "03.jpg",
+      "name": "티빙 제공 · 톱스타뉴스 게재",
+      "page": "https://www.topstarnews.net/news/articleView.html?idxno=16307698",
+      "original": "https://cdn.topstarnews.net/news/photo/202612/16307698_2125466_2311.jpg",
+      "note": "이전 시즌 회상 장면 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "04.jpg",
+      "name": "티빙 제공 · 톱스타뉴스 게재",
+      "page": "https://www.topstarnews.net/news/articleView.html?idxno=16307698",
+      "original": "https://cdn.topstarnews.net/news/photo/202612/16307698_2125462_2226.jpg",
+      "note": "이전 시즌 회상 장면 · 게시 전 이용 조건 확인"
+    },
+    {
+      "file": "05.jpg",
+      "name": "티빙 제공 · 톱스타뉴스 게재",
+      "page": "https://www.topstarnews.net/news/articleView.html?idxno=16307698",
+      "original": "https://cdn.topstarnews.net/news/photo/202612/16307698_2125464_2247.jpg",
+      "note": "이전 시즌 회상 장면 · 게시 전 이용 조건 확인"
+    }
+  ]
+}

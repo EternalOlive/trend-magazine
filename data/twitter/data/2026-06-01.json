@@ -1,0 +1,53 @@
+{
+  "date": "2026-06-01",
+  "collected": 503,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@mign00n_",
+      "displayName": "미뇽",
+      "text": "6/8일에 농심에서 육포깡나온대\n돈벌려고 작정함",
+      "retweets": 8800,
+      "likes": 17000,
+      "images": [
+        "https://pbs.twimg.com/media/HJvFV-RawAA65GY?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJvFV_ibYAAqxCc?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/mign00n_/status/2061458242618941640",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "농심이 6월 8일 출시 예정인 신제품 \"육포깡\"을 공유한 소비자가 \"돈벌려고 작정함\"이라며 RT 8,800·좋아요 1.7만. 육포의 고급 건육 이미지를 대중 과자 포맷으로 끌어내린 카테고리 확장형 신제품 기획."
+    },
+    {
+      "handle": "@ocxzaq",
+      "displayName": "ㅊㅋㅋ",
+      "text": "롯데리아(화장실)벽지언니랑 찍은사진이 뭔지모르게 너무느좋이라 한참을 쳐다보게됨",
+      "retweets": 7000,
+      "likes": 25000,
+      "images": [
+        "https://pbs.twimg.com/media/HJuikYRbAAAnc93?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/ocxzaq/status/2061420006425162026",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "롯데리아 화장실 벽에 그려진 독특한 일러스트 앞에서 소비자가 인증샷을 찍어 공유, RT 7,000·좋아요 2.5만. 화장실이라는 의외 공간을 아트 포토존으로 전환한 롯데리아의 공간 브랜딩 전략."
+    },
+    {
+      "handle": "@murrmur1",
+      "displayName": "머머",
+      "text": "자라홈 이번 시즌 접시 진짜 미쳤냐 \n만 삼천원 살까요? \n↓",
+      "retweets": 3300,
+      "likes": 7700,
+      "images": [
+        "https://pbs.twimg.com/media/HJtAo8eaQAAIVj1?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJtApC4bAAAq8WP?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJtApAta0AAfyT3?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/murrmur1/status/2061312345394257921",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "자라홈 이번 시즌 딸기 패턴 접시를 발견한 소비자가 \"진짜 미쳤냐 만 삼천원 살까요?\"라며 RT 3,300·좋아요 7,000. 트렌디한 시즌 패턴과 가성비를 결합한 자라홈의 시즌 한정 홈웨어 소비자 자발 확산."
+    }
+  ]
+}

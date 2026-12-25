@@ -1,0 +1,77 @@
+{
+  "date": "2026-04-11",
+  "collected": 546,
+  "recommended": 5,
+  "tweets": [
+    {
+      "handle": "@kube_z",
+      "displayName": "kube",
+      "text": "아니 얼마 전 오픈한 대만의 고양이 테마 관광 시설이 너무 귀엽다. 12미터 길이의 투명 관람 통로를 통해 고양이 사료가 만들어지는 과정을 볼 수 있다고.",
+      "retweets": 9300,
+      "likes": 25000,
+      "images": [
+        "https://pbs.twimg.com/media/HFl3Mc6akAEIs75?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFl3Mc2akAIKBI3?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFl3Mc0awAAEAWH?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/kube_z/status/2042794971686985781",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "최근 오픈한 대만 고양이 사료 공장, 12미터 투명 관람 통로로 생산 과정 공개해 소비자 바이럴. RT 9300. 공장 투명화를 체험형 관광으로 전환하는 브랜드 신뢰 구축 전략의 해외 최신 사례."
+    },
+    {
+      "handle": "@_greatpodo",
+      "displayName": "포도",
+      "text": "경주월드 기념품 검 퀄리티 뭐야?\n나 화랑됐어",
+      "retweets": 6200,
+      "likes": 13000,
+      "images": [
+        "https://pbs.twimg.com/media/HFm_8JeakAQGTTO?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/_greatpodo/status/2042874957638832402",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "경주월드 기념품 검 퀄리티에 소비자가 '나 화랑됐어'라며 자발 바이럴. RT 6200. 굿즈 하나로 브랜드 정체성을 각인시키는 국내 테마파크 IP 굿즈 전략, 역사·지역 IP 활용 마케팅 인사이트."
+    },
+    {
+      "handle": "@summer_soft_",
+      "displayName": "솦",
+      "text": "하이디라오 서비스는 한계가 없네\n진짜 ㄹㅈㄷ 신기해",
+      "retweets": 5800,
+      "likes": 10000,
+      "images": [
+        "https://pbs.twimg.com/media/HFnBlLEakAI4i8J?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/summer_soft_/status/2042876756278022351",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "하이디라오의 예상을 뛰어넘는 서비스가 국내 소비자 사이에서 다시 화제. RT 5800. 서비스 자체가 콘텐츠가 되는 '서비스 마케팅' 교과서 사례, F&B 브랜드 체험 설계에 활용 가능한 소재."
+    },
+    {
+      "handle": "@bighwanjang1",
+      "displayName": "대환장 갤러리",
+      "text": "청년다방에 가니 호적파인 자식이 너무 많음",
+      "retweets": 5800,
+      "likes": 17000,
+      "images": [
+        "https://pbs.twimg.com/media/HFj_SIHakAQTQpe?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFj_SIGaYAA4gqY?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/bighwanjang1/status/2042663128564216268",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "프랜차이즈 카페 청년다방이 MZ 감성 성지로 자리잡은 현상 포착. RT 5800, 좋아요 1만7천. 저렴한 프차 브랜드가 '호적파인 자식들의 아지트'로 포지셔닝되는 예상 밖 커뮤니티 마케팅 패턴."
+    },
+    {
+      "handle": "@b_MyValentine_",
+      "displayName": "벨",
+      "text": "파리 디즈니에 오픈한 지 열흘 된 Frozen,, \n여기 진짜 아렌델이야",
+      "retweets": 4400,
+      "likes": 10000,
+      "images": [
+        "https://pbs.twimg.com/media/HFnsA7qWkAALnJl?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFnsA7qWQAA1IiC?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFnsA7pWIAAVP3q?format=jpg&name=medium"
+      ],
+      "tweetUrl": "https://x.com/b_MyValentine_/status/2042923413891690991",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "파리 디즈니 Frozen 테마존 오픈 열흘 만에 국내 SNS에서 '진짜 아렌델'로 바이럴. RT 4400. IP 세계관을 현실 공간에 구현하는 몰입형 브랜드 체험이 자발적 UGC를 끌어내는 패턴."
+    }
+  ]
+}

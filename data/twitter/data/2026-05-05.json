@@ -1,0 +1,50 @@
+{
+  "date": "2026-05-05",
+  "collected": 414,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@reiifuruya",
+      "displayName": "rei",
+      "text": "숭실대 축제 라인업\n한로로 싸이라던데\n어떻게 축제가 난 널 버리지~ 않아 옵옵옵! 인간여자!",
+      "retweets": 22000,
+      "likes": 56000,
+      "images": [],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/reiifuruya/status/2051625286157136010",
+      "category": "시즌·기념일 마케팅",
+      "biscitPoint": "숭실대 축제 라인업으로 한로로·싸이 발표, \"축제가 난 널 버리지~ 않아\"라는 싸이 노래 패러디 반응으로 RT 2.2만·좋아요 5.6만. 대학축제 라인업이 페스티벌급 화제성을 만드는 캠퍼스 시즌 마케팅 흐름."
+    },
+    {
+      "handle": "@8ozglove",
+      "displayName": "바쏘(두두지악개)",
+      "text": "동네 잉어킹축제왔는데 한놈은 가짜였어",
+      "retweets": 16000,
+      "likes": 78000,
+      "images": [
+        "https://pbs.twimg.com/media/HHjjjTKboAAQPaF?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HHjjjTHbQAA3vlE?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/8ozglove/status/2051639832074657914",
+      "category": "시즌·기념일 마케팅",
+      "biscitPoint": "닌텐도/포켓몬코리아가 어린이날 시즌 거대 잉어킹·피카츄 풍선 조형물을 \"동네 잉어킹축제\"로 설치, RT 1.6만·좋아요 7.8만. 어린이날 IP OOH 캠페인이 시민 자발 인증·확산을 만든 시즌 마케팅 레퍼런스."
+    },
+    {
+      "handle": "@mooooon__S2",
+      "displayName": "",
+      "text": "국중박 카카오랑 콜라보한다고 춘식이 발자국 이촌역부터 찍어논거 개귀엽네",
+      "retweets": 5700,
+      "likes": 17000,
+      "images": [
+        "https://pbs.twimg.com/media/HHhy4FXaoAAHDBQ?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HHhy4FXbMAAmSiZ?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/mooooon__S2/status/2051515952949530685",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "국립한글박물관이 카카오와 콜라보해 박물관까지 이어지는 길에 춘식이 발자국을 설치, \"개귀엽네\" 자발 반응으로 RT 5,700·좋아요 1.7만. 공공기관이 IP 콜라보로 오프라인 동선 자체를 MZ 감성 포토존으로 전환한 사례."
+    }
+  ]
+}

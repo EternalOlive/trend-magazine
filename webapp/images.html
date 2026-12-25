@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이미지 후보 검토실</title>
+<style>
+:root{--paper:#f7f4ea;--card:#fffdf7;--ink:#17231d;--muted:#6d746e;--line:#d9d9cd;--lime:#c6f75c;--red:#bd4b42;--green:#277249;--shadow:0 18px 44px rgba(23,35,29,.08)}
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+button,select,textarea{font:inherit;color:inherit}a{color:inherit}.shell{width:min(1440px,100%);margin:auto;padding:0 28px}
+header{position:sticky;top:0;z-index:10;background:rgba(247,244,234,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding:24px 0 18px}.eyebrow{display:flex;gap:10px;align-items:center;text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(198,247,92,.25)}
+h1{font-size:clamp(24px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:10px 0 4px}.dek{margin:0;color:var(--muted);max-width:700px}.issue-picker{display:grid;gap:6px;min-width:180px}.issue-picker label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em}.issue-picker select{border:1px solid var(--ink);border-radius:0;background:transparent;padding:10px 36px 10px 12px;font-weight:700}
+.toolbar{display:flex;align-items:center;gap:8px;overflow:auto;padding:0 0 14px}.filter{white-space:nowrap;border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-weight:750;cursor:pointer}.filter.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.count{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:13px}
+main{padding:24px 0 80px}.notice{background:var(--ink);color:#f9f7ed;padding:15px 18px;display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}.notice b{color:var(--lime)}.notice code{font-size:12px;word-break:break-all}.notice .spacer{flex:1}.notice a{color:var(--lime)}
+.errors{margin:0 0 20px;padding:14px 18px;border:1px solid #ddaaa5;background:#fff2ef;color:#762e28}.errors strong{display:block;margin-bottom:5px}.errors ul{margin:0;padding-left:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}.card{min-width:0;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}.card.approved{border-color:#84ad93}.card.rejected{opacity:.68}.visual{position:relative;aspect-ratio:4/5;background:#e8e6dc;overflow:hidden}.visual img{width:100%;height:100%;object-fit:cover;display:block}.visual img.failed{display:none}.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;color:var(--muted)}.visual img:not(.failed)+.fallback{display:none}
+.badge{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800}.score{position:absolute;right:12px;top:12px;width:47px;height:47px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink);font-weight:900}.meta{padding:16px 16px 0}.label{font-weight:850;font-size:17px;letter-spacing:-.02em;min-height:2.9em}.spec{color:var(--muted);font-size:12px;margin-top:5px}.links{display:flex;gap:12px;margin-top:10px;font-size:12px;font-weight:750}.links a:hover{text-decoration-thickness:2px}.editor{display:grid;gap:8px;padding:14px 16px 16px;margin-top:auto}.editor label{font-size:11px;font-weight:850;color:var(--muted);letter-spacing:.04em}.editor textarea{width:100%;min-height:74px;resize:vertical;border:1px solid var(--line);background:#fff;padding:9px 10px;border-radius:0}.editor textarea:focus,.editor select:focus{outline:3px solid rgba(198,247,92,.6);border-color:var(--ink)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{border:1px solid var(--ink);background:transparent;padding:9px 6px;font-weight:850;cursor:pointer}.action:hover{background:var(--ink);color:#fff}.action.approve{background:var(--lime)}.action.approve:hover{background:#aee43e;color:var(--ink)}.action.reject{border-color:#c79a96;color:#8a342d}.action.reject:hover{background:var(--red);border-color:var(--red);color:#fff}.assign{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:11px}.assign select{width:100%;border:1px solid var(--line);background:#fff;padding:8px}.assign select:disabled{background:#edebe4;color:#999}.empty{grid-column:1/-1;text-align:center;border:1px dashed var(--line);padding:70px 20px;color:var(--muted)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:20;max-width:min(390px,calc(100vw - 40px));background:var(--ink);color:#fff;padding:12px 16px;box-shadow:var(--shadow);transform:translateY(130%);transition:.22s ease}.toast.show{transform:none}.toast.bad{background:var(--red)}.loading{position:fixed;inset:0;background:rgba(247,244,234,.75);display:grid;place-items:center;z-index:30;font-weight:850}.loading[hidden]{display:none}
+@media(max-width:700px){.shell{padding:0 16px}.head{grid-template-columns:1fr;padding-top:18px}.issue-picker{width:100%}.count{display:none}.notice{display:block}.notice .spacer{display:none}.grid{grid-template-columns:1fr}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="shell">
+  <div class="head"><div><div class="eyebrow"><span class="dot"></span>Visual desk / rights check</div><h1 id="title">이미지 후보 검토실</h1><p class="dek">해상도와 구도는 점수로, 사용 권리는 근거로 확인합니다.</p></div><div class="issue-picker"><label for="issue">ISSUE</label><select id="issue"></select></div></div>
+  <div class="toolbar" id="filters"><button class="filter active" data-filter="all">전체</button><button class="filter" data-filter="pending">검토 전</button><button class="filter" data-filter="approved">승인</button><button class="filter" data-filter="rejected">제외</button><span class="count" id="count"></span></div>
+</div></header>
+<main class="shell">
+  <div class="notice"><div><b>후보 다시 찾기</b><br><code>python -B discover.py issues/2026-12-22.json</code></div><div class="spacer"></div><div>승인에는 라이선스·허가·프레스 사용조건 같은 <b>권리 근거 메모</b>가 필요합니다.</div></div>
+  <div class="errors" id="errors" hidden></div><div class="grid" id="grid"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><div class="loading" id="loading">후보를 불러오는 중…</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = {issues:[],cards:[],items:[],errors:[]}, filter = 'all', busy = false;
+function say(message,bad=false){const t=$('#toast');t.textContent=message;t.className='toast show'+(bad?' bad':'');clearTimeout(say.timer);say.timer=setTimeout(()=>t.className='toast',2800)}
+function statusText(v){return {pending:'검토 전',approved:'승인됨',rejected:'제외됨'}[v]||v}
+async function request(url,options){$('#loading').hidden=false;try{const r=await fetch(url,options);let json;try{json=await r.json()}catch(_){throw new Error(`서버 응답을 읽지 못했습니다 (${r.status})`)}if(!r.ok||json.error)throw new Error(json.error||`요청 실패 (${r.status})`);return json}finally{$('#loading').hidden=true}}
+async function load(issue=''){try{data=await request('/api/images'+(issue?`?issue=${encodeURIComponent(issue)}`:''));render()}catch(e){say(e.message,true);$('#grid').innerHTML=`<div class="empty">${esc(e.message)}<br>서버를 실행하고 후보 탐색을 먼저 완료해 주세요.</div>`}}
+async function save(id,patch){if(busy)return;const item=data.items.find(x=>x.id===id);if(!item)return;const next={...item,...patch};if(next.status==='approved'&&!String(next.note||'').trim()){say('승인하려면 이미지 사용 권리의 근거를 메모해 주세요.',true);document.querySelector(`[data-note="${CSS.escape(id)}"]`)?.focus();return}if(next.card>0&&next.status!=='approved'){say('카드 배정은 승인된 이미지만 가능합니다.',true);return}busy=true;try{data=await request('/api/images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:data.issue,id,status:next.status,note:next.note||'',card:Number(next.card)||0})});render();say(patch.card!==undefined?'카드 배정을 저장했습니다.':next.status==='approved'?'사용 승인으로 저장했습니다.':'제외로 저장했습니다.')}catch(e){say(e.message,true)}finally{busy=false}}
+function render(){
+  $('#title').textContent=data.title||`${data.issue||''} 이미지 후보`;
+  $('#issue').innerHTML=(data.issues||[]).map(x=>`<option ${x===data.issue?'selected':''}>${esc(x)}</option>`).join('');
+  const errors=data.errors||[];$('#errors').hidden=!errors.length;$('#errors').innerHTML=errors.length?`<strong>탐색 중 확인할 항목</strong><ul>${errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const visible=(data.items||[]).filter(x=>filter==='all'||x.status===filter);const tally=k=>(data.items||[]).filter(x=>x.status===k).length;
+  $('#count').textContent=`전체 ${(data.items||[]).length} · 검토 전 ${tally('pending')} · 승인 ${tally('approved')} · 제외 ${tally('rejected')}`;
+  $('#grid').innerHTML=visible.length?visible.map(item=>`<article class="card ${esc(item.status)}" data-id="${esc(item.id)}"><div class="visual"><img src="${esc(item.src)}" alt="${esc(item.label||'이미지 후보')}" loading="lazy" onerror="this.classList.add('failed')"><div class="fallback">이미지를 표시할 수 없습니다.<br>원본 링크를 확인하세요.</div><span class="badge">${statusText(item.status)}</span><span class="score" title="기술 품질 점수">${Number(item.score)||0}</span></div><div class="meta"><div class="label">${esc(item.label||'제목 없는 후보')}</div><div class="spec">${Number(item.width)||'?'} × ${Number(item.height)||'?'} px · 4:5 미리보기</div><div class="links"><a href="${esc(item.source)}" target="_blank" rel="noopener">출처 페이지 ↗</a><a href="${esc(item.url)}" target="_blank" rel="noopener">원본 이미지 ↗</a></div></div><div class="editor"><label for="note-${esc(item.id)}">권리 근거 및 검토 메모</label><textarea id="note-${esc(item.id)}" data-note="${esc(item.id)}" placeholder="예: 공식 프레스 이미지. 보도 목적 사용 가능, 출처 표기 필수.">${esc(item.note||'')}</textarea><div class="actions"><button class="action approve" data-action="approve">사용 승인</button><button class="action reject" data-action="reject">제외</button></div><div class="assign"><label>카드 배정</label><select data-action="card" ${item.status!=='approved'?'disabled':''}><option value="0">선택 안 함</option>${(data.cards||[]).map((title,i)=>`<option value="${i+1}" ${Number(item.card)===i+1?'selected':''}>${i+1}. ${esc(title)}</option>`).join('')}</select></div></div></article>`).join(''):'<div class="empty">이 상태의 이미지 후보가 없습니다.</div>';
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('#issue').addEventListener('change',e=>load(e.target.value));
+$('#grid').addEventListener('click',e=>{const button=e.target.closest('button[data-action]');if(!button)return;const card=button.closest('.card'),id=card.dataset.id,note=card.querySelector('textarea').value;save(id,{status:button.dataset.action==='approve'?'approved':'rejected',note,card:0})});
+$('#grid').addEventListener('change',e=>{if(e.target.dataset.action==='card'){const card=e.target.closest('.card');save(card.dataset.id,{note:card.querySelector('textarea').value,card:Number(e.target.value)})}});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.venv/
+.env
+.env.*
+!.env.example
+.ig_profile/
+.omx/
+.codex/
+.DS_Store
+*.zip
+*.tmp
+*.log
+*.pyc
+data/desk-labels.json
+**/tmp*/
+__pycache__/
+output/
+data/image_review/

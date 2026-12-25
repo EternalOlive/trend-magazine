@@ -1,0 +1,70 @@
+{
+  "date": "2026-05-26",
+  "collected": 555,
+  "recommended": 4,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@kwonwoon_cirrus",
+      "displayName": "권카",
+      "text": "깔롱이 홍보대사 위촉장 받은 거 볼 사람",
+      "retweets": 6100,
+      "likes": 8600,
+      "images": [
+        "https://pbs.twimg.com/media/HJP4tEmbMAAzu0k?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJP4tEmaYAA_Hb_?format=jpg&name=medium"
+      ],
+      "quotedText": "와개웃기다 깔롱이도 시민형 앰배서더래요 x.com/dooocon/status…",
+      "tweetUrl": "https://x.com/kwonwoon_cirrus/status/2059262913802866865",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "부산문화재단이 반려견 '깔롱이'를 공식 홍보대사로 위촉, '시민형 앰배서더'라는 명칭과 정식 위촉장 수여로 RT 6,100·좋아요 8,600 바이럴. 공공기관이 MZ 유머 코드(반려동물 앰배서더)를 공식 절차에 접목해 진지함을 유머로 반전시키는 관공서 브랜딩 전략."
+    },
+    {
+      "handle": "@Eveniffen",
+      "displayName": "ⱼₐₙₑ",
+      "text": "치폴레가 아시아 최초로 대한민국 강남역 10번 출구 쉑쉑버거 옆에 생깁니다",
+      "retweets": 5800,
+      "likes": 6000,
+      "images": [
+        "https://pbs.twimg.com/media/HJPX9lta0AAT_nk?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HFWRlmIa8AMxzK1?format=jpg&name=medium"
+      ],
+      "quotedText": "ㅁㅊ 치폴레 강남 첫상륙 이거 ㄹㅇ 맛있음ㅠㅠ",
+      "tweetUrl": "https://x.com/Eveniffen/status/2059226912648737090",
+      "category": "소비자 주도 바이럴",
+      "biscitPoint": "치폴레(Chipotle)가 아시아 최초 매장을 강남역 인근에 오픈, 해외 경험자의 '이거 ㄹㅇ 맛있음' 인증 인용트윗이 RT 5,800·좋아요 6,000으로 확산. 브랜드 첫 상륙 시 기존 팬이 자발적으로 경험치를 공유하며 입소문을 선도하는 해외 브랜드 첫 상륙 바이럴 패턴."
+    },
+    {
+      "handle": "@BWDG_DIVE",
+      "displayName": "시장악개/市i長強火",
+      "text": "이럴수가...........................\n포덕 : ㅎㅎ 이제 일반인들이 미니브도 알게되겠지?\n일반인 : 저 올리브도 포켓몬이야??",
+      "retweets": 4400,
+      "likes": 3500,
+      "images": [
+        "https://pbs.twimg.com/media/HJNXhV9acAAFbAx?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJNXhXUbcAAVu9H?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJNXhY9aUAALMeu?format=jpg&name=medium"
+      ],
+      "quotedText": "갓반인친구 덕분에 아침부터 개크게웃음",
+      "tweetUrl": "https://x.com/BWDG_DIVE/status/2059091492044693841",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "올리브영이 자체 캐릭터 미니브와 포켓몬 콜라보를 선보이자, '올리브 모양이라 포켓몬인지 올리브영 캐릭터인지 모르겠다'는 소비자 혼동이 RT 4,400·좋아요 3,500 바이럴. 자체 IP와 외부 IP의 디자인 정체성을 겹치게 기획해 소비자 반응 자체가 콘텐츠가 되는 콜라보 설계."
+    },
+    {
+      "handle": "@j_fortu_ne",
+      "displayName": "도롱",
+      "text": "구달 텔레토비 콜라보 진짜 귀엽다 치명적 뒤태야",
+      "retweets": 2600,
+      "likes": 3300,
+      "images": [
+        "https://pbs.twimg.com/media/HJOAhkbaEAAFQUK?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJOAhkGa4AACNeo?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HJOAhk3aYAAZ36H?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/j_fortu_ne/status/2059130777540153850",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "구달(goodal)이 텔레토비 4 캐릭터를 플리킹 참 형태로 구현한 콜라보 굿즈를 출시, '치명적 뒤태'라는 소비자 표현과 함께 RT 2,600·좋아요 3,300. K-뷰티 브랜드가 90년대 글로벌 어린이 IP를 레트로 감성으로 활용해 구매 욕구를 자극하는 뷰티 굿즈 전략."
+    }
+  ]
+}

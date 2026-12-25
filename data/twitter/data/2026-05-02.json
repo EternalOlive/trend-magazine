@@ -1,0 +1,44 @@
+{
+  "date": "2026-05-02",
+  "collected": 456,
+  "recommended": 3,
+  "complete": true,
+  "tweets": [
+    {
+      "handle": "@Dalya_png",
+      "displayName": "달야",
+      "text": "미친 5월 8일에 데못죽 전편 무료 이벤트 함",
+      "retweets": 12000,
+      "likes": 10000,
+      "images": ["https://pbs.twimg.com/media/HHPkNCUbwAAPf4p?format=jpg&name=medium"],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/Dalya_png/status/2050233170050838860",
+      "category": "캠페인 전략",
+      "biscitPoint": "웹툰 '데못죽' 컴백 기념 원작 웹소설 644화 전편 1일 무료 이벤트에 \"미쳤다\" 반응 RT 1.2만. 웹소설→웹툰 IP 전환 시 원작 전편 무료 개방으로 신규 유입과 기존 팬 재유입을 동시에 잡은 캠페인 전략."
+    },
+    {
+      "handle": "@attk2i2",
+      "displayName": "attk2i2",
+      "text": "옛날엔 궁금하면 500원이였는데 단가많이올랐네",
+      "retweets": 11000,
+      "likes": 19000,
+      "images": ["https://pbs.twimg.com/media/HHScoWpbMAA_bC9?format=jpg&name=medium"],
+      "quotedText": "써브웨이 신상 오이샌드위치 3종 이거 진짜에요?",
+      "tweetUrl": "https://x.com/attk2i2/status/2050440206910914771",
+      "category": "캠페인 전략",
+      "biscitPoint": "써브웨이 신상 오이샌드위치 3종 출시에 \"이거 진짜에요?\" 공유 RT 1.1만. 오이라는 소박한 재료를 메인으로 내세운 역발상 신메뉴가 SNS 화제로 이어진 신제품 전략 사례."
+    },
+    {
+      "handle": "@Hsian215",
+      "displayName": "シシ HsiHsi🧋",
+      "text": "대만 한정 피크민",
+      "retweets": 5000,
+      "likes": 21000,
+      "images": ["https://pbs.twimg.com/media/HHSNvL3bcAAvazl?format=jpg&name=medium"],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/Hsian215/status/2050419577109275126",
+      "category": "협업 전략",
+      "biscitPoint": "닌텐도 피크민이 대만 밥솥·쓰레기봉투·하카 의상 등 현지 문화 아이템을 착용한 대만 한정 굿즈로 ❤️2.1만. 글로벌 IP가 지역 특색을 입혀 현지 팬의 자발 공유를 이끌어낸 로컬라이징 굿즈 전략."
+    }
+  ]
+}

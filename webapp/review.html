@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 추천 게시물</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1a1a1a;--mute:#767676;--line:#e6e3dc;--good:#1f8a4c;--bad:#c0392b;--maybe:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 24px}
+.wrap{max-width:1240px;margin:0 auto}h1{margin:0;font-size:19px}.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}.tab.reg.on{background:#2b5fd9;border-color:#2b5fd9}
+.right{margin-left:auto;font-size:12px;color:var(--mute)}.right a{color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:16px 24px 70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/5;background:#ece9e2 center/cover no-repeat;position:relative;display:block}
+.time{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.type{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 7px;font-size:11px}
+.body{padding:10px 12px 6px}.acc{font-weight:700;font-size:13px}.txt{font-size:14px;color:#222;margin-top:4px;line-height:1.45;font-weight:500}.cap{font-size:12px;color:#777;margin-top:5px}.cap summary{cursor:pointer;color:#999}
+.why{margin:2px 12px 8px;font-size:12px;color:var(--mute)}
+.why b{font-weight:700}.why .g{color:var(--good)}.why .b{color:var(--bad)}.why .m{color:var(--maybe)}
+.act{display:flex;gap:6px;padding:0 12px 12px;margin-top:auto;align-items:center;flex-wrap:wrap}
+.edit{display:block;background:#146250;color:white;text-decoration:none;text-align:center;padding:8px;border-radius:8px;margin:0 12px 12px;font-weight:600}
+.btn{flex:1;text-align:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 0;font-size:13px;cursor:pointer;font-weight:600}
+.btn.g:hover{background:var(--good);color:#fff;border-color:var(--good)}.btn.b:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.empty{padding:60px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="t"></h1><div class="sub" id="sub"></div>
+  <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="grid" id="grid"></div></main>
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let labels = {}, tab = 'good', reg = '전체', serverOk = false;
+const inReg = p => reg === '전체' || p.region === reg || p.region === '혼합' && reg !== '전체';
+D.posts.forEach(p => { if (p.user === 1 || p.user === -1) labels[p.code] = {v: p.user, tags: []}; });
+
+// 최종 판정: 내가 직접 고른 것 > 자동 판정. (dup·bad 는 '제외'로 묶는다)
+function verdict(p) {
+  if(p.ad) return {k:'out',why:p.auto.reason};
+  const u = labels[p.code];
+  if (u) return u.v === 1 ? {k: 'good', why: '내가 선택'} : {k: 'out', why: '내가 제외'};
+  if (!p.auto) return {k: 'maybe', why: '판정 전'};
+  const a = p.auto;
+  return a.verdict === 'good' ? {k: 'good', why: a.reason} : a.verdict === 'maybe' ? {k: 'maybe', why: a.reason}
+       : {k: 'out', why: (a.verdict === 'dup' ? '중복 · ' : '') + a.reason};
+}
+async function load() {
+  try { const r = await fetch('/api/labels'); if (r.ok) { labels = await r.json(); serverOk = true; } } catch (e) {}
+  render();
+}
+async function setV(code, v) {
+  const p = D.posts.find(x => x.code === code);
+  labels[code] = {v, tags: [], account: p.account, time: p.time, type: p.type, ad: false, text: p.text, url: p.url};
+  if (serverOk) { try { await fetch('/api/labels', {method: 'POST', body: JSON.stringify(labels)}); } catch (e) {} }
+  render();
+}
+function render() {
+  $('#t').textContent = `${D.day} · 인스타그램 소재`;
+  const by = {good: [], maybe: [], out: [], all:D.posts.filter(inReg), ads:D.posts.filter(p=>p.ad), selected:D.posts.filter(p=>p.post)};
+  D.posts.filter(inReg).forEach(p => by[verdict(p).k].push(p));
+  $('#sub').textContent = `${reg} ${D.posts.filter(inReg).length}건 중 추천 ${by.good.length}건 · 광고·협찬 ${D.n_ad}건은 처음부터 제외 · 시간순(최신이 위)`;
+  const T = [['good', `추천 ${by.good.length}`], ['maybe', `애매 ${by.maybe.length}`], ['out', `제외 ${by.out.length}`]];
+  if(D.audit){
+    $('#sub').textContent = `공개 피드 ${D.posts.length}건 · 제외에 광고·협찬 ${D.n_ad}건 포함 · 한국시간 추정`;
+    T.unshift(['all', '전체 '+by.all.length]);
+    T.push(['ads','광고 '+by.ads.length],['selected','편집안 '+by.selected.length]);
+  }
+  $('#tabs').innerHTML = T.map(([k, l]) => `<span class="tab ${tab === k ? 'on' : ''}" onclick="tab='${k}';render()">${l}</span>`).join('');
+  const nr = k => D.posts.filter(p => k === '전체' || p.region === k || p.region === '혼합').length;
+  if(!D.audit) $('#tabs').innerHTML += `<span class="sep"></span>` + ['전체','국내','해외'].map(k => `<span class="tab reg ${reg === k ? 'on' : ''}" onclick="reg='${k}';render()">${k} ${nr(k)}</span>`).join('');
+  if(window===parent) $('#tabs').innerHTML += `<span class="right"><a href="/images.html">이미지 검토</a> · <a href="/swipe.html">스와이프 평가 화면</a></span>`;
+  const list = by[tab];
+  $('#grid').innerHTML = list.length ? list.map(p => {
+    const v = verdict(p), cls = v.k === 'good' ? 'g' : v.k === 'maybe' ? 'm' : 'b', lab = v.k === 'good' ? '추천' : v.k === 'maybe' ? '애매' : '제외';
+    return `<div class="card">
+      <a class="ph" href="${esc(p.url)}" target="_blank" rel="noopener" style="${p.img ? `background-image:url('${esc(p.img)}')` : ''}">
+        <span class="time">${p.time}</span><span class="type">${p.type}</span></a>
+      <div class="body"><div class="acc">@${esc(p.account)}</div><div class="txt">${esc(p.text)}</div>${p.cap && p.cap !== p.text ? `<details class="cap"><summary>원문 보기</summary>${esc(p.cap)}</details>` : ''}</div>
+      <div class="why"><b class="${cls}">${lab}</b> · ${esc(v.why)}</div>
+      ${p.post ? `<a class="edit" href="/#05/${encodeURIComponent(p.post)}" target="_top">사진 · 캡션 편집 →</a>` : ''}
+      <div class="${p.ad?'ad':'act'}">${!p.ad && v.k !== 'good' ? `<div class="btn g" onclick="setV('${p.code}',1)">♥ 추천으로</div>` : ''}${v.k !== 'out' ? `<div class="btn b" onclick="setV('${p.code}',-1)">✕ 제외로</div>` : ''}</div>
+    </div>`;
+  }).join('') : '<div class="empty">여기에는 게시물이 없어요.</div>';
+}
+load();
+</script>
+</body>
+</html>

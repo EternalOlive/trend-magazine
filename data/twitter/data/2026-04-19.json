@@ -1,0 +1,37 @@
+{
+  "date": "2026-04-19",
+  "collected": 855,
+  "recommended": 2,
+  "tweets": [
+    {
+      "handle": "@Buuuurritto",
+      "displayName": "부리또",
+      "text": "PC 없는 PC방이 목표일까",
+      "retweets": 8900,
+      "likes": 20000,
+      "images": [
+        "https://pbs.twimg.com/media/HGOiN2NbEAAd3kq?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HGOiN2VawAAYKDh?format=jpg&name=medium"
+      ],
+      "quotedText": "메가커피 신상 김치볶음밥 출시 예정?\n\n곧 나오는 거 같은데 맛있으려나??",
+      "tweetUrl": "https://x.com/Buuuurritto/status/2045724730356113756",
+      "category": "의외 기관/브랜드 MZ 감성",
+      "biscitPoint": "메가커피가 커피 전문점 정체성을 넘어 한 끼 식사(소시지 김치볶음밥 4,400원)까지 아우르는 올인원 공간 브랜드로 확장 중. RT 8,900에 조회수 67.7만, 소비자들이 '이제 PC 없는 PC방이 목표냐'는 유머로 브랜드 카테고리 이탈을 자발적으로 바이럴화."
+    },
+    {
+      "handle": "@sunnnnmmm",
+      "displayName": "썸뮤",
+      "text": "웨메 헬로키티 카톡선물하기 단독 줄이어폰모야 이거",
+      "retweets": 4600,
+      "likes": 9600,
+      "images": [
+        "https://pbs.twimg.com/media/HGPppf0bYAAW_aD?format=jpg&name=medium",
+        "https://pbs.twimg.com/media/HGPppf1akAASL0u?format=jpg&name=medium"
+      ],
+      "quotedText": "",
+      "tweetUrl": "https://x.com/sunnnnmmm/status/2045735559755395345",
+      "category": "브랜드 굿즈/콜라보 바이럴",
+      "biscitPoint": "웨이크메이크 × 헬로키티 스페셜 에디션이 뷰티 제품 + 줄이어폰 굿즈 번들을 카카오 선물하기 단독 채널로만 유통. RT 4,600에 조회수 120만, IP 콜라보 굿즈를 '선물' 맥락에 가두는 채널 전략이 소비자의 자발적 바이럴을 견인."
+    }
+  ]
+}
