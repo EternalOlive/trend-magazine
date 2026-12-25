@@ -9,7 +9,7 @@ const groups=[
 ];
 // Keep the original screen numbers as deep links, including the older drafts.
 const first=['home','01','05','07','archive','settings'];
-const gallery='http://127.0.0.1:8773/';
+const gallery=()=>data.screens[4].urls[0];
 const galleryVersion='?v='+Date.now();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const picks=()=>JSON.parse(localStorage.getItem('tm.picks.v1')||'[]');
@@ -32,12 +32,12 @@ function updateCounts(){
 }
 function home(){
  const latest=data.posts.map(p=>p.date).sort().at(-1);
- layout('편집실','소재부터 발행 검토까지 한곳에서 관리하세요.',
+ layout('편집실',data.static?'공개 검토본 · 변경 사항은 이 브라우저에만 저장됩니다.':'소재부터 발행 검토까지 한곳에서 관리하세요.',
  '<div class="tiles">'+tile('01','소재 탐색','인스타그램 · 스와이프 · 트위터','01 / DISCOVER')+
  tile('saved','담은 소재 '+picks().length+'건','제작 대기 '+Object.keys(readJobs()).length+'건','02 / SELECT')+
  tile('05','게시물 '+data.posts.length+'건','표지 편집 · 캡션 · 진행 상태','03 / EDIT')+'</div>'+
  '<div class="row"><h2>최근 제작분　<time>'+latest+'</time></h2><a href="#05">전체 보기 ↗</a></div>'+
- '<div class="covers">'+data.posts.filter(p=>p.date===latest).map(p=>'<a href="#05/'+encodeURIComponent(p.id)+'"><img src="'+gallery+'media/'+encodeURIComponent(p.id)+'/thumb.webp'+galleryVersion+'" alt="">'+esc(p.title)+'</a>').join('')+'</div>'+
+ '<div class="covers">'+data.posts.filter(p=>p.date===latest).map(p=>'<a href="#05/'+encodeURIComponent(p.id)+'"><img src="'+gallery()+'media/'+encodeURIComponent(p.id)+'/thumb.webp'+galleryVersion+'" alt="">'+esc(p.title)+'</a>').join('')+'</div>'+
  '<div class="tiles">'+tile('04','이미지 검토','출처와 사용 근거 확인','PHOTO')+tile('07','디자인 비교','표지 7종과 이전 시안','DESIGN')+tile('archive','보관함','초안과 기존 화면 전체','ARCHIVE')+'</div>');
 }
 function archive(){
@@ -47,9 +47,10 @@ function archive(){
  String(i+1).padStart(2,'0')+' / '+s.group+' · '+s.urls.length+'개')).join('')+'</div>');
 }
 function settings(){
+ const storage=data.static?'소재 평가, 담은 소재, 제작 메모, 이미지 승인과 사진 순서는 이 브라우저에만 저장됩니다. 다른 기기나 GitHub 저장소와 동기화되지 않습니다.':'소재 평가 · data/desk-labels.json (기존 평가에서 시작)<br>담은 소재와 제작 메모 · 현재 브라우저<br>게시물과 사진 순서 · 기존 갤러리 브라우저 저장소<br>이미지 승인 · 기존 이미지 검토 파일';
  layout('참고 계정과 저장 위치','현재 수집 설정에 등록한 인스타그램 계정입니다.',
  '<h2>참고 계정 '+data.accounts.length+'개</h2><div class="tiles">'+data.accounts.map(a=>'<a href="https://www.instagram.com/'+encodeURIComponent(a)+'/" target="_blank" rel="noopener">@'+esc(a)+' ↗</a>').join('')+
- '</div><h2>저장 방식</h2><div class="card">소재 평가 · data/desk-labels.json (기존 평가에서 시작)<br>담은 소재와 제작 메모 · 현재 브라우저<br>게시물과 사진 순서 · 기존 갤러리 브라우저 저장소<br>이미지 승인 · 기존 이미지 검토 파일<br>계정 목록 · config/sources.yaml</div>');
+ '</div><h2>저장 방식</h2><div class="card">'+storage+'<br>계정 목록 · config/sources.yaml</div>');
 }
 function saved(){
  const jobs=readJobs(), queued=page==='queue';
@@ -115,10 +116,10 @@ function showFrame(s,part){
   if(frame!==current||url.startsWith('http'))return;
   const doc=current.contentDocument;if(!doc)return;
   const routes={'/index.html':'01','/swipe.html':'02','/twitter.html':'03','/images.html':'04'};
-  const id=routes[doc.location.pathname];
+  const id=data.static?({'review.html':'01','swipe.html':'02','twitter.html':'03','images.html':'04'})[doc.location.pathname.split('/').pop()]:routes[doc.location.pathname];
   if(id&&id!==page){location.hash=id;return}
   if(['01','02','03'].includes(page)){
-   const script=doc.createElement('script');script.src='/picks.js';doc.body.append(script);
+   const script=doc.createElement('script');script.src=new URL('./picks.js',location.href).href;doc.body.append(script);
   }
   if(['07','09','10','11'].includes(page)&&url.endsWith('index.html')){
    const style=doc.createElement('style');style.textContent='.w{display:flex!important;flex-wrap:wrap!important;width:auto!important;justify-content:center}figure{margin:0}';doc.head.append(style);
@@ -150,4 +151,4 @@ function render(){
 window.onresize=fit;
 window.onmessage=e=>{if(e.origin===location.origin&&e.data==='tm:picks')updateCounts()};
 window.onstorage=e=>{if(data&&['tm.picks.v1','tm.jobs.v1'].includes(e.key)){updateCounts();if(page==='home')home();if(page==='saved')saved()}};
-fetch('/desk.json').then(r=>r.json()).then(result=>{data=result;window.onhashchange=render;render()}).catch(err=>{main.textContent='편집실을 열지 못했습니다. '+err.message});
+fetch('./desk.json').then(r=>r.json()).then(result=>{data=result;window.onhashchange=render;render()}).catch(err=>{main.textContent='편집실을 열지 못했습니다. '+err.message});
