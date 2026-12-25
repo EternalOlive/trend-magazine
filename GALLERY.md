@@ -14,7 +14,7 @@
 
 ## 열기
 
-로컬에서는 `output/gallery/index.html`을 열거나 프로젝트에서 아래 명령을 실행한 뒤 [검토 페이지](http://127.0.0.1:8773/)를 연다.
+평소에는 통합 편집실의 **게시물** 메뉴를 사용한다. 갤러리만 독립적으로 점검할 때는 `output/gallery/index.html`을 열거나, 기존 서버가 꺼져 있을 때 아래 명령으로 [갤러리](http://127.0.0.1:8773/)를 연다.
 
 ```powershell
 python -m http.server 8773 --bind 127.0.0.1 --directory output/gallery
@@ -30,7 +30,7 @@ python -m http.server 8773 --bind 127.0.0.1 --directory output/gallery
 
 ```text
 gallery-input/
-  2026-12-23/
+  YYYY-MM-DD/
     01-sample/
       cover-original.jpg
       title.txt
@@ -87,7 +87,7 @@ Python과 Pillow가 필요하다. 최초 생성 또는 제목 변경 시 Chrome�
 
 ## 통합 편집실 배포
 
-소재 탐색, 스와이프, 트위터, 사진 검토, 게시물 편집과 보관함이 같은 홈에서 열린다. 서버에 쓰던 판정과 메모는 Pages에서 각 브라우저에만 저장된다. 소스는 main, 정적 사이트는 gh-pages 브랜치에 둔다. 새 자료의 공개 범위를 검토한 뒤 main에서 `git fetch origin`, `python -B build_pages.py --stage`, `git push origin gh-pages`를 순서대로 실행한다. 로컬 파일도 빌드에 포함될 수 있으므로 공개용 작업 복사본을 사용한다. main만 갱신하면 사이트는 바뀌지 않는다.
+소재 탐색, 스와이프, 트위터, 사진 검토, 게시물 편집과 보관함이 같은 홈에서 열린다. 서버에 쓰던 판정과 메모는 Pages에서 각 브라우저에만 저장된다. 소스는 main, 정적 사이트는 gh-pages 브랜치에 둔다. 새 자료의 공개 범위를 검토한 뒤 main에서 `git fetch origin`, `python -B build_pages.py --stage`, `git push origin gh-pages`를 순서대로 실행한다. 배포 스크립트는 Git 인덱스의 파일을 복사한다. 스테이징한 미커밋 파일도 포함되므로 실행 전 `git status --short`로 범위를 확인한다. 무시된 새 사진은 자동으로 포함되지 않는다. main만 갱신하면 사이트는 바뀌지 않는다.
 
 ## 게시물 화면만 따로 배포하는 경우
 

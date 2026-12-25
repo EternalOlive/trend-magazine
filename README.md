@@ -1,6 +1,12 @@
-# 트렌드 매거진 리서치 파이프라인
+# 트렌드 매거진 통합 편집실
 
-[통합 편집실 열기](https://eternalolive.github.io/trend-magazine/)
+[통합 편집실 열기](https://eternalolive.github.io/trend-magazine/) · [일일 운영 절차](OPERATIONS.md) · [결정과 이유](DECISIONS.md) · [화면별 보관 기록](SCREEN_DECISIONS.md)
+
+## 작업을 이어받을 때
+
+1. [일일 운영 절차](OPERATIONS.md)에서 목표일과 결과물 범위를 확인한다. 인스타그램 참고 계정의 실제 글에서 출발해 [소재 판정 기준](data/criteria.md)을 적용한다.
+2. [12월 23일 판정표](output/dec23/review/판정.md)와 [캡션·출처 기록](output/dec23/review/캡션과출처.md)을 회차 기록의 예시로 쓴다.
+3. [최종 검수](roles/05_최종검수.md)에 따라 실제 표지와 캡션을 확인하고 수정 후 재검사한다. 새 날짜는 기존 화면에 데이터로 추가한다.
 
 GitHub Pages는 저장된 회차를 보여준다. 소재 평가, 이미지 승인, 사진 순서와 검토 메모는 접속한 브라우저에만 저장되며 다른 사용자와 공유되지 않는다. 수집과 원고 재생성은 로컬에서 진행한다. 공개 저장소에 올린 파일과 과거 커밋은 누구나 볼 수 있으므로 로그인 정보, 개인 메모, 비공개 자료를 커밋하지 않는다.
 
@@ -16,7 +22,7 @@ Python 3.10 이상으로 저장소 루트에서 `python -B desk.py`를 실행하
 - 톤: 가볍고 감각적
 - 방식: **책상 큐레이션** (행사 현장 취재·직캠은 하지 않음)
 
-## 구조
+## 주간 리서치 도구 구조
 
 ```
 config/filters.yaml   필터링·점수제·주간 구성 규칙 (레퍼런스 5개 계정 분석 반영)
@@ -26,7 +32,7 @@ trendmag/score.py     클러스터링·점수화·TOP 5 선별
 run_weekly.py         주간 실행 → output/YYYY-MM-DD/report.md
 ```
 
-## 실행
+## 주간 리서치 실행
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # 최초 1회
@@ -36,37 +42,35 @@ cp .env.example .env                                                   # 네이�
 
 네이버 키가 없으면 RSS 소스만으로 실행된다.
 
-## 1단계: 레퍼런스 인스타 모니터 (웹앱)
+## 인스타그램 참고 계정 수집
 
 ```bash
 .venv/bin/pip install -r requirements.txt playwright
 .venv/bin/python ig_login.py      # 최초 1회: 뜨는 크롬 창에서 직접 로그인 (.ig_profile 에 세션 저장)
-.venv/bin/python collect_ig.py    # 6개 계정 최근 24개씩 수집 → data/instagram.json (읽기 전용)
-.venv/bin/python build_app.py     # → output/app/index.html (더블클릭으로 열기)
+.venv/bin/python collect_ig.py    # 참고 계정의 새 게시물 → data/instagram.json
+.venv/bin/python -B desk.py       # 통합 편집실 열기
 ```
 
-계정은 `config/sources.yaml` 의 `instagram.accounts` 에서 추가·삭제. 인스타 자동 수집은 약관상 제한될 수 있어 주 1~2회 권장.
+계정은 [설정](config/sources.yaml)의 `instagram.accounts`에서 관리한다. 현재 11개다. 설정의 `per_account: 24`는 [수집 명령](collect_ig.py)에서 전달하지 않는다. [수집 함수](trendmag/instagram.py)의 기본 상한은 계정당 100건이며, 실제 건수는 노출 범위와 시점에 따라 다르다. [수집·판정 방법](roles/01_리서치.md)을 참조한다.
 
 ## 파이프라인 (RSS·네이버 뉴스 주간 리포트)
 
 수집 → 제목 토큰 기반 클러스터링 → 점수화(소스 교차·실체 정보·타깃 관련성·시의성·자료 완성 가능성) → 제외/감점 → 구성 규칙(셀럽 최대 2, 패션·뷰티/라이프 최소 1, 시즌 슬롯 1) → TOP 5
 
-## 원칙
+## 주간 리포트 원칙
 
 - 커뮤니티·SNS·타 매거진은 **"무엇이 화제인가" 신호**로만 사용. 문장·이미지는 가져오지 않는다.
 - TOP 5는 공식 출처(브랜드 발표·보도자료)로 교차 검증 후 작성한다.
 - 열애·루머·사생활, 정치·사건사고는 제외. 순수 테크는 테크 매거진으로 이관.
 - 협찬을 받으면 `#광고` 표기 (표시광고법).
 
-## 로드맵
+## 채널별 현재 범위
 
-1. (현재) RSS + 네이버 뉴스
-2. 더쿠 핫글 목록(제목·조회·댓글 수만) 추가
-3. X 트렌드 연동
+인스타그램 일일 선별과 RSS·네이버 주간 리포트는 따로 실행한다. 편집실에서 트위터 저장 자료를 조회하고 관심 소재를 담을 수 있다. X 실시간 수집과 커뮤니티 자동 교차 판정은 이 저장소의 일일 실행에 연결돼 있지 않다.
 
 ## Gemini 검수
 
-작업물은 사용자에게 전달하기 전에 Gemini 평가를 거친다. 키는 `.env` 의 `GEMINI_API_KEY` (git 제외).
+기존 리포트 검수용 명령이다. 갤러리 빌드에서 자동 실행되지 않으며, 표지 실물과 캡션의 필수 재검수는 별도로 진행한다. 키는 `.env` 의 `GEMINI_API_KEY` (git 제외).
 
 ```bash
 .venv/bin/python gemini_review.py 초안.md --task "작업 목적" [--criteria roles/02_에디터_캡션.md]
@@ -80,10 +84,12 @@ cp .env.example .env                                                   # 네이�
 | 리서치 | [roles/01_리서치.md](roles/01_리서치.md) | 매거진 계정 이슈 클리핑, 추천/제외 기준 |
 | 에디터 · 카피 | [roles/02_에디터_카피.md](roles/02_에디터_카피.md) | 카드 제목 기준 |
 | 에디터 · 캡션 | [roles/02_에디터_캡션.md](roles/02_에디터_캡션.md) | 인스타 캡션 기준 |
-| 디자이너 | [roles/03_디자이너.md](roles/03_디자이너.md) | Figma 카드뉴스 템플릿·이미지 기준 |
+| 디자이너 | [roles/03_디자이너.md](roles/03_디자이너.md) | T1 표지·사진 교체·후속 장 구성 |
+| 이미지 리서치 | [roles/04_이미지리서치.md](roles/04_이미지리서치.md) | 원출처 추적·후보 비교·사용 조건 |
+| 최종 검수 | [roles/05_최종검수.md](roles/05_최종검수.md) | 실제 출력 검사·수정·재평가·완료 조건 |
 | 디자인 | [design/DESIGN.md](design/DESIGN.md) · [tokens.css](design/tokens.css) | 검수·평가 *화면*의 색·글자·모서리·부품 규칙 (카드 자체는 디자이너 문서) |
 
-카드뉴스 시안·결과물: `cardnews/` (최종안 `cardnews/final/`, 시안 비교 `cardnews/design/`)
+[현재 검토본](output/gallery/)과 [이전 카드뉴스 시안](cardnews/)을 구분한다. [편집실 사용법과 배포](GALLERY.md)에서 다음 회차의 입력 구조를 확인한다.
 
 ### 인스타그램 사진형 게시물 기본 원칙
 
