@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko" data-screen="solve">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>게시물 검토 · Trend Magazine</title>
+<link rel="stylesheet" href="tokens.css?v=6f8250593533bf37">
+<link rel="stylesheet" href="gallery.css?v=e527f61a682932aa">
+<script defer src="data.js?v=eb128ec8bccc6037"></script>
+<script defer src="gallery.js?v=0098de666acc6c58"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M1 6H16L13 13H9L3 28H0L6 13H1ZM18 6H25L23 16L29 6H34L30 28H23L25 18L19 28H14L16 18L12 28H5Z"/></svg>Trend Magazine</div>
+  <div class="actions"><button id="theme" class="plain" aria-label="화면 테마 변경"></button>
+  <button id="export" class="button" title="현재 브라우저의 검토 상태와 메모를 CSV로 저장" data-icon="save">검토 기록 저장</button></div>
+</div></header>
+<main class="wrap">
+  <div class="headline"><h1>게시물 검토</h1><span id="total"></span></div>
+  <section class="toolbar" aria-label="게시물 필터">
+    <div class="filterStack"><nav id="workflowFilters" aria-label="운영 단계"></nav><nav id="filters" aria-label="검토 상태"></nav></div>
+    <div class="actions tools"><label class="search"><i data-icon="search"></i><input id="query" placeholder="제목, 캡션 검색" aria-label="제목, 캡션 검색" type="search"></label>
+    <label class="date"><i data-icon="calendar"></i><select id="dates" aria-label="작업 날짜"><option value="">전체 날짜</option></select><i data-icon="down"></i></label></div>
+  </section>
+  <div id="groups"></div>
+  <footer>내부 검토용 · 사진 사용 허가는 별도 확인이 필요합니다.<br>검토 상태와 메모는 현재 브라우저에만 저장됩니다.</footer>
+</main>
+<dialog id="reader" aria-labelledby="title">
+  <div class="dialogBar"><div class="actions"><button id="prev" data-icon="left" aria-label="이전 게시물"></button><span id="position"></span><button id="next" data-icon="right" aria-label="다음 게시물"></button></div>
+  <button id="close" data-icon="close" aria-label="닫기" autofocus></button></div>
+  <div class="layout">
+    <div class="photos">
+      <div class="frame"><button id="full" aria-label="사진 확대"><img id="picture" alt=""></button>
+        <button id="back" data-icon="left" aria-label="이전 사진"></button><button id="forward" data-icon="right" aria-label="다음 사진"></button>
+        <span id="number"></span>
+      </div>
+      <div id="strip"></div>
+    </div>
+    <article>
+      <div class="meta"><span id="when"></span><div class="statusSelects"><select id="workflow" aria-label="운영 단계 변경"></select><select id="status" aria-label="검토 상태 변경"></select></div></div>
+      <h2 id="title"></h2>
+      <div class="origin"><div id="topic"></div><div id="activeCredit"></div></div>
+      <nav id="panes" aria-label="상세 보기">
+        <button id="textTab">캡션</button>
+        <button id="refTab">출처 상세</button>
+        <button id="poolTab">사진 편집</button>
+      </nav>
+      <div id="copyPane">
+      <div class="actions operations"><button class="button primary" id="copy" data-icon="copy">캡션 복사</button><a id="download" class="button" data-icon="save">사진 저장</a></div>
+      <div id="caption" tabindex="0"></div>
+      </div>
+      <div id="links" hidden></div>
+      <div id="pool" hidden>
+        <div class="editorHead"><strong id="selection"></strong>
+          <button id="undo">실행 취소</button><button id="reset">처음으로</button>
+        </div>
+        <div id="order"></div>
+        <p>표지는 첫 장에 고정돼요. 뒤에 넣을 사진은 화살표로 순서를 바꾸거나 끌어서 옮기세요.</p>
+        <div class="editorHead"><strong id="available"></strong><span>이 브라우저에 자동 저장</span></div>
+        <div id="options" class="options"></div>
+      </div>
+      <section id="proof" aria-label="최종 검수">
+        <strong>최종 검수</strong>
+        <small id="result"></small>
+        <label><input type="checkbox" id="visual"> 표지 제목이 잘 읽히고 피사체와 로고를 가리지 않아요.</label>
+        <label><input type="checkbox" id="copycheck"> 첫 문장과 표지가 맞고 날짜·가격·출처를 대조했어요.</label>
+        <label><input type="checkbox" id="sequence"> 사진 순서와 설명이 맞고 수정한 결과를 다시 봤어요.</label>
+      </section>
+      <label class="notes">검토 메모<textarea id="memo" placeholder="수정할 내용을 남겨주세요"></textarea></label>
+      <small>검토 상태와 메모는 이 브라우저에 자동 저장됩니다.</small>
+    </article>
+  </div>
+</dialog>
+<dialog id="zoom"><button id="exitZoom" data-icon="close" aria-label="확대 닫기"></button><img id="large" alt=""></dialog>
+<div id="toast" role="status"></div>
+</body></html>

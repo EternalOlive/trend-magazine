@@ -1,0 +1,55 @@
+/* 트렌드 매거진 작업 화면 디자인 토큰 — DESIGN.md 와 짝.
+   테마 셋: 화이트(기본) · 페이퍼 · 다크. 면·글자 색만 테마마다 바뀌고 강조색·채점색은 같다.
+   사용: <html data-theme="white|paper|dark">, 오래 보는 화면 루트엔 data-screen="solve". */
+:root, [data-theme="white"] {
+  --c-bg:#F2F2F7; --c-card:#FFFFFF; --c-fill:#EFEFF4; --c-tile:#FFFFFF;
+  --c-label:#1D1D1F; --c-sec:#6E6E73; --c-ter:#8E8E93; --c-sep:#E3E3E8; --c-chev:#C4C4C9;
+  --c-glass:rgba(255,255,255,.72); --c-glass-ring:rgba(0,0,0,.08); --c-glass-shadow:rgba(0,0,0,.10);
+  --sh-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+  --sh-big:0 2px 4px rgba(0,0,0,.05),0 12px 36px rgba(0,0,0,.09);
+  --c-toast:rgba(30,30,32,.92);
+}
+[data-theme="paper"] {
+  --c-bg:#F2EEE6; --c-card:#FBF9F4; --c-fill:#ECE7DD; --c-tile:#FBF9F4;
+  --c-label:#2B2824; --c-sec:#6E6860; --c-ter:#8E877C; --c-sep:#E2DCD0; --c-chev:#C7BFB2;
+  --c-glass:rgba(251,249,244,.74); --c-glass-ring:rgba(60,45,20,.10); --c-glass-shadow:rgba(60,45,20,.12);
+  --sh-card:0 1px 2px rgba(70,50,20,.05),0 4px 16px rgba(70,50,20,.06);
+  --sh-big:0 2px 4px rgba(70,50,20,.06),0 12px 36px rgba(70,50,20,.11);
+}
+[data-theme="dark"] {
+  --c-bg:#000000; --c-card:#1C1C1E; --c-fill:#2C2C2E; --c-tile:#2C2C2E;
+  --c-label:#F5F5F7; --c-sec:#98989F; --c-ter:#8D8D93; --c-sep:#38383A; --c-chev:#5A5A5F;
+  --c-glass:rgba(28,28,30,.72); --c-glass-ring:rgba(255,255,255,.10); --c-glass-shadow:rgba(0,0,0,.5);
+  --sh-card:0 0 0 .5px rgba(255,255,255,.10); --sh-big:0 0 0 .5px rgba(255,255,255,.14);
+}
+
+/* 강조색 — 바깥 화면 = 기본 톤 */
+:root, [data-theme="white"], [data-theme="paper"] {
+  --c-acc:#007AFF; --c-acc-fill:#007AFF; --c-acc-tint:rgba(0,122,255,.10);
+  --c-orange:#FF9500; --c-green:#34C759; --c-red:#FF3B30; --c-purple:#AF52DE; --c-indigo:#5856D6;
+  --c-teal:#30B0C7; --c-pink:#FF2D55; --c-brown:#A2845E;
+}
+[data-theme="dark"] {
+  --c-acc:#0A84FF; --c-acc-fill:#0A84FF; --c-acc-tint:rgba(10,132,255,.20);
+  --c-orange:#FF9F0A; --c-green:#30D158; --c-red:#FF453A; --c-purple:#BF5AF2; --c-indigo:#5E5CE6;
+  --c-teal:#40C8E0; --c-pink:#FF375F; --c-brown:#A2845E;
+}
+/* 오래 보는 화면 — 중간 톤 */
+[data-screen="solve"] { --c-acc:#2A6AD8; --c-acc-fill:#2A6AD8; --c-acc-tint:rgba(42,106,216,.10); }
+[data-theme="dark"][data-screen="solve"], [data-theme="dark"] [data-screen="solve"] { --c-acc:#6FA3FF; --c-acc-fill:#3D7BE8; --c-acc-tint:rgba(111,163,255,.18); }
+
+/* 글자 */
+:root {
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --t-large:700 34px/41px var(--font);  --t-display:700 40px/46px var(--font);
+  --t-stat:700 28px/34px var(--font);   --t-title2:700 22px/28px var(--font);
+  --t-title3:700 20px/25px var(--font); --t-body:400 17px/22px var(--font);
+  --t-sub:400 15px/20px var(--font);    --t-foot:400 13px/18px var(--font);
+  --t-cap:400 12px/16px var(--font);
+  /* 모서리 */
+  --r-hero:30px; --r-panel:26px; --r-group:22px; --r-small:18px; --r-tile:16px; --r-cell:12px;
+  /* 여백 */
+  --sp-m:20px; --sp-top:40px; --sp-bot:28px; --sp-block:16px; --sp-group:22px;
+}
+@media (max-width:600px){ :root{ --sp-m:16px; --sp-top:62px; --sp-bot:42px; --r-hero:26px; } }
+@media (min-width:1280px){ :root{ --sp-m:24px; --sp-top:24px; --sp-bot:24px; } }
