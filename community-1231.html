@@ -306,7 +306,7 @@ const examples=[{"id":"q-7","board":"더쿠","n":1,"t":"2026 MBC 연기대상 �
 const surveyKey='tm.community.criteria.20261231.v1';
 const outcome={'1':'추천','0':'보류','-1':'제외'};
 const choices=['정보 구체적','재가공 가능','저장할 만함','신선/독점','훅이 좋음','새 소식','팩트체크 필요','이미지 확인','타깃 애매','광고·협찬','중복','직캠·팬서비스','정보 없음','사건·사생활','타깃 아님','단순 밈','자체 큐레이션','직접 취재 필요'];
-let sheetMode=new URLSearchParams(location.search).get('sheet')==='1' && window.parent!==window;
+const publicMode=!(new URLSearchParams(location.search).get('sheet')==='1' && window.parent!==window);let sheetMode=true;
 let sheetVotes={},sheetReady=false,sheetPort,writing=false,failed=false;
 const dirty=new Set(), revisions=new Map();
 const rowLabel=x=>({R:'추천',D:'제작 완료',A:'보류 A',B:'보류 B'})[x.stage]||'';
@@ -323,17 +323,22 @@ function writeVotes(map){
  if(!sheetMode){cacheStore.setItem(surveyKey,JSON.stringify(map));return}
  if(!sheetReady)throw Error('시트 연결 전입니다');
  for(const x of examples)if(JSON.stringify(map[x.id])!==JSON.stringify(sheetVotes[x.id]))dirty.add(x.id);
- sheetVotes=map;flushSheet();
+ if(publicMode){
+  const notes=localNotes();
+  for(const id of dirty)if(map[id]?.note)notes[id]=map[id].note;else delete notes[id];
+  cacheStore.setItem(memoKey,JSON.stringify(notes));
+ }
+ sheetVotes=map;queueSnapshot();flushSheet();
 }
 function flushSheet(){
  if(writing||failed||!dirty.size)return;
  const changes=[];
  for(const x of examples){
-  if(!dirty.has(x.id))continue;
+  if(!dirty.has(x.id)||(publicMode&&changes.length>=5))continue;
   const a=sheetVotes[x.id];
   changes.push({id:x.id,rev:revisions.get(x.id)||'',vote:a?(a.hold||outcome[a.v]):'',tags:a?a.tags.join(' · '):'',note:a?.note||'',title:x.hook||x.t,orig:x.orig||x.t,board:x.board,url:x.url,auto:rowLabel(x)});
  }
- dirty.forEach(id=>pendingIds.add(id));dirty.clear();writing=true;reportSheet('시트 저장 중…');sheetPort.postMessage({changes});
+ for(const c of changes){dirty.delete(c.id);pendingIds.add(c.id)}writing=true;reportSheet('시트 저장 중…');sheetPort.postMessage({changes});
 }
 const receiveSheet=event=>{
    const {rows,error}=event.data;
@@ -368,145 +373,105 @@ const pendingIds=new Set();
 
 
 // Google Sheets v4 adapter. Only use after the user has selected the workbook.
-function directVoteStore(sheetId, getToken, transport=fetch) {
- if(!/^[a-zA-Z0-9_-]{25,}$/.test(sheetId))throw Error('시트 주소 오류');
- const range="'커뮤니티 판정'!";
- const root='https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values';
- const path=r=>'/'+encodeURIComponent(range+r);
- async function api(url,body){
-  const token=await getToken();
-  if(!token)throw Error('Google 로그인 필요');
-  const response=await transport(root+url,{
-   method:body?'POST':'GET',cache:'no-store',redirect:'error',
-   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-   body:body?JSON.stringify(body):undefined
-  });
-  if(!response.ok)throw Error('시트 요청 실패 ('+response.status+')');
-  return response.json();
- }
- async function read(){
-  const {values=[]}=await api(path('A1:K'));
-  const header=values.shift()||[];
-  if(header[0]!=='소재 ID'||header[1]!=='판정'||header[10]!=='버전')throw Error('커뮤니티 판정 시트를 확인해 주세요.');
-  const ids=new Set();
-  for(const row of values){
-   if(!row[0])continue;
-   if(ids.has(row[0]))throw Error('중복된 소재 ID가 있어요.');
-   ids.add(row[0]);
-   while(row.length<11)row.push('');
-  }
-  return values;
- }
- return async changes=>{
-  const rows=await read();
-  if(!changes.length)return {rows};
-  const data=[],insert=[],saved=new Map();
-  for(const c of changes){
-   const i=rows.findIndex(row=>row[0]===c.id);
-   if((i<0?'':rows[i][10])!==c.rev)throw Error('다른 창에서 수정됐어요.');
-   const at=new Date(Date.now()+9*3600000).toISOString().slice(0,19).replace('T',' ');
-   const row=[c.id,c.vote,c.tags,c.note,c.title,c.orig,c.board,c.url,c.auto,at,crypto.randomUUID()];
-   saved.set(c.id,row[10]);
-   if(i<0)insert.push(row);
-   else data.push({range:range+'A'+(i+2)+':K'+(i+2),values:[row]});
-  }
-  if(data.length)await api(':batchUpdate',{valueInputOption:'RAW',data});
-  if(insert.length)await api(path('A1:K')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{values:insert});
-  const result=await read();
-  for(const [id,rev] of saved)if(!result.some(r=>r[0]===id&&r[10]===rev))throw Error('저장 내역을 다시 확인해 주세요.');
-  return {rows:result};
- };
+const publicApi='https://script.google.com/macros/s/AKfycbw3wAKLiG21lc7iwmPT86VVc9W_txs-CPqlJISGjCT9X46HHJKw2diEGMp-virPTWzufQ/exec';
+const queueKey=surveyKey+'.retry.public',memoKey=surveyKey+'.notes';
+let fetching=false, retryTimer, lastSync=0, retryCount=0;
+const localNotes=()=>JSON.parse(cacheStore.getItem(memoKey)||'{}');
+function queueSnapshot(){
+ if(!publicMode)return;
+ const all=[...new Set([...pendingIds,...dirty])];
+ cacheStore.setItem(queueKey,JSON.stringify(all.map(id=>[id,revisions.get(id)||'',sheetVotes[id]||null])));
 }
-
-const sheetsLogin=(()=>{
- const client='1077120553398-7qoak7epmjdqf63cgmklfesrbi2n4ftj.apps.googleusercontent.com';
- const bookKey=surveyKey+'.book';
- const embedded=sheetMode;
- let token='',expiry=0,book='',busy=false,reauth=false,oauth,loading;
- function load(url){
-  return new Promise((resolve,reject)=>{
-   const s=document.createElement('script');s.src=url;s.onload=resolve;
-   s.onerror=()=>reject(Error('Google 로그인 모듈 로드 실패'));document.head.append(s);
-  });
+function mergePublic(rows){
+ const notes=localNotes(),seen=new Set();let changed=false;
+ for(const [id,label,tags,version] of rows){
+  const x=examples.find(x=>x.id===id);if(!x)continue;
+  seen.add(id);
+  if(dirty.has(id)||pendingIds.has(id)||revisions.get(id)===version)continue;
+  changed=true;revisions.set(id,version);
+  if(!label){delete sheetVotes[id];continue}
+  const v={'추천':1,'제외':-1,'보류 A':0,'보류 B':0}[label];
+  if(!Number.isInteger(v))continue;
+  sheetVotes[id]={v,hold:v===0?label:null,tags:tags?tags.split(' · '):[],note:notes[id]||'',account:x.board,type:'커뮤니티',text:x.t,url:x.url,list:x.url,auto:{v:x.v,reason:x.r,stage:x.stage,previous:x.prev},at:version};
  }
- function fail(e){
-  busy=false;reportSheet(e.message||'Google 연결을 완료하지 못했습니다. 다시 시도하세요.');refresh();
+ for(const id of revisions.keys())if(!seen.has(id)&&!pendingIds.has(id)&&!dirty.has(id)){
+  revisions.delete(id);delete sheetVotes[id];changed=true;
  }
- function refresh(){
-  const b=document.getElementById('sheetLogin');if(!b)return;
-  b.textContent=busy?'연결 중…':reauth?'Google 재연결':sheetMode?'시트 열기 ↗':'Google 시트 연결';
-  b.disabled=busy;
+ return changed;
+}
+function publicStatus(){
+ reportSheet(writing||dirty.size?'시트 저장 중…':'공동 판정 · '+Object.keys(sheetVotes).length+'건 저장됨');
+}
+async function publicCall(changes){
+ const opts={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(22000)};
+ if(changes.length){
+  opts.method='POST';
+  opts.body=JSON.stringify({changes:changes.map(({note,...record})=>record)});
  }
- async function attach(id){
-  const send=directVoteStore(id,()=>Date.now()<expiry?token:null);
-  let initial;
-  try{initial=await send([])}catch(e){
-   if(!sheetMode&&cacheStore.getItem(bookKey)===id&&/403|404/.test(e.message)){
-    cacheStore.removeItem(bookKey);return choose();
-   }
-   throw e;
+ const response=await fetch(publicApi,opts);
+ if(!response.ok)throw Error('HTTP '+response.status);
+ const result=await response.json();
+ if(!Array.isArray(result.rows))throw Error(result.error||'시트 응답 오류');
+ return result;
+}
+function retryPublic(){
+ clearTimeout(retryTimer);
+ reportSheet(sheetReady?'저장 대기 · 자동 재시도 중':'판정표 연결 지연 · 자동 재시도 중');
+ retryTimer=setTimeout(()=>sheetReady?flushSheet():pullPublic(),Math.min(60000,3000*2**retryCount++));
+}
+async function sendPublic({changes}){
+ queueSnapshot();
+ try{
+  const {rows,error}=await publicCall(changes);
+  let conflict=false;
+  for(const c of changes){
+   const row=rows.find(r=>r[0]===c.id);
+   pendingIds.delete(c.id);
+   if(error==='conflict'&&((row?.[3]||'')===c.rev)){dirty.add(c.id);continue}
+   if((row?.[1]||'')===c.vote&&(row?.[2]||'')===c.tags){
+    revisions.set(c.id,row?.[3]||'');
+   }else{dirty.delete(c.id);revisions.delete(c.id);delete sheetVotes[c.id];conflict=true}
   }
-  book=id;cacheStore.setItem(bookKey,id);
-  const fresh=!sheetMode;
-  const local=fresh?human():{};
-  sheetMode=true;busy=false;reauth=false;failed=false;
-  sheetPort={postMessage:async({changes})=>{
-   try{receiveSheet({data:await send(changes)})}
-   catch(e){
-    writing=false;failed=true;reauth=true;
-    pendingIds.forEach(i=>dirty.add(i));pendingIds.clear();
-    reportSheet(e.message+' · 미저장 판정은 JSON으로 백업하세요.');refresh();
+  writing=false;retryCount=0;lastSync=Date.now();
+  const updated=mergePublic(rows);queueSnapshot();
+  if(conflict){
+   deckUndo=[];surveyNotice='다른 사람이 먼저 수정한 판정을 불러왔어요. 확인한 뒤 다시 판정할 수 있어요.';
+  }
+  if((updated||conflict)&&page==='survey')survey();
+  publicStatus();flushSheet();
+ }catch(e){
+  pendingIds.forEach(id=>dirty.add(id));pendingIds.clear();writing=false;queueSnapshot();retryPublic();
+ }
+}
+async function pullPublic(){
+ if(fetching||writing||dirty.size)return;
+ fetching=true;
+ try{
+  const {rows}=await publicCall([]);
+  if(writing||dirty.size)return;
+  const changed=mergePublic(rows);
+  lastSync=Date.now();retryCount=0;
+  if(!sheetReady){
+   for(const [id,rev,a] of JSON.parse(cacheStore.getItem(queueKey)||'[]')){
+    if(!activeKeys.has(id)||(revisions.get(id)||'')!==rev)continue;
+    if(a)sheetVotes[id]=a;else delete sheetVotes[id];
+    dirty.add(id);
    }
-  }};
-  if(fresh){
-   deckUndo=[];deckDrafts.clear();deckOrder=[];sp=0;
-   receiveSheet({data:initial});
-   const add=Object.keys(local).filter(k=>!revisions.has(k));
-   if(add.length&&confirm('시트에 없는 브라우저 판정 '+add.length+'건도 저장할까요? 기존 시트 판정은 유지됩니다.')){
-    const map=allVotes();for(const k of add)map[k]=local[k];writeVotes(map);survey();
-   }
-  }else{reportSheet('시트 재연결됨');flushSheet()}
-  refresh();
- }
- function choose(){
-  const p=google.picker;
-  const view=new p.DocsView(p.ViewId.SPREADSHEETS).setOwnedByMe(true);
-  const picker=new p.PickerBuilder().setAppId(client.split('-')[0]).setOAuthToken(token)
-   .setOrigin(location.origin).setTitle('Trend Magazine · 커뮤니티 판정 시트를 선택하세요')
-   .addView(view).setCallback(r=>{
-    if(r.action==='cancel'){busy=false;refresh();reportSheet('브라우저 저장 중');return}
-    if(r.action==='picked')attach(r.docs[0].id).catch(fail);
-   }).build();
-  picker.setVisible(true);
- }
- function signed(r){
-  if(!r.access_token)return fail(Error('Google 로그인이 완료되지 않았습니다.'));
-  token=r.access_token;expiry=Date.now()+(Number(r.expires_in||3600)-30)*1000;
-  const id=book||cacheStore.getItem(bookKey);
-  if(id)attach(id).catch(fail);else choose();
- }
- function prepare(){
-  if(loading)return loading;
-  loading=Promise.all([load('https://accounts.google.com/gsi/client'),load('https://apis.google.com/js/api.js')])
-   .then(()=>new Promise((resolve,reject)=>gapi.load('picker',{callback:resolve,onerror:()=>reject(Error('Google 파일 선택기 로드 실패'))})))
-   .then(()=>{oauth=google.accounts.oauth2.initTokenClient({client_id:client,scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,callback:signed,error_callback:()=>fail(Error('Google 로그인 창을 다시 열어 주세요.'))})})
-   .catch(e=>{loading=null;fail(e)});
-  return loading;
- }
- function mount(){
-  if(embedded||window.top!==window||location.protocol!=='https:')return;
-  const b=document.createElement('button');b.id='sheetLogin';b.type='button';
-  document.getElementById('outLabels').before(b);refresh();
-  b.onclick=()=>{
-   if(sheetMode&&!reauth){window.open('https://docs.google.com/spreadsheets/d/'+book+'/edit','_blank','noopener');return}
-   if(!oauth){prepare();reportSheet('Google 로그인 준비 중 · 잠시 후 다시 누르세요.');return}
-   busy=true;refresh();oauth.requestAccessToken({prompt:book||cacheStore.getItem(bookKey)?'':'select_account'});
-  };
-  prepare();
- }
- window.addEventListener('beforeunload',e=>{if(!embedded&&(writing||dirty.size||failed)){e.preventDefault();e.returnValue=''}});
- return {mount};
-})();
+   sheetReady=true;sheetPort={postMessage:sendPublic};queueSnapshot();
+   render();window.onhashchange=render;
+  }else if(changed&&page==='survey')survey();
+  publicStatus();flushSheet();
+ }catch(e){if(!sheetReady)retryPublic();else reportSheet('동기화 지연 · 다음 조회 때 다시 확인합니다.')}
+ finally{fetching=false}
+}
+function startPublic(){
+ main.innerHTML='<div class="wrap"><h1>커뮤니티 분류</h1><p>기존 판정표를 불러오고 있어요…</p></div>';
+ pullPublic();
+ const sync=()=>{if(!document.hidden&&page==='survey'&&Date.now()-lastSync>15000)pullPublic()};
+ window.addEventListener('focus',sync);setInterval(sync,60000);
+ window.addEventListener('online',()=>dirty.size?flushSheet():pullPublic());
+ window.addEventListener('beforeunload',e=>{if(writing||dirty.size){e.preventDefault();e.returnValue=''}});
+}
 
 const allVotes=()=>sheetMode?JSON.parse(JSON.stringify(sheetVotes)):JSON.parse(cacheStore.getItem(surveyKey)||'{}');const activeKeys=new Set(examples.map(x=>x.id));const human=()=>Object.fromEntries(Object.entries(allVotes()).filter(([k])=>activeKeys.has(k)));
 let sf='전체',sb='전체',sp=0,sm='미판정',ss='',surveyNotice='';
@@ -533,7 +498,7 @@ function deckSetup(rows,tally){
  more.innerHTML='<summary>필터 · '+esc(sm)+' / '+esc(sf)+' / '+esc(sb)+' · '+rows.length+'건</summary>';
  more.ontoggle=()=>{if(more.isConnected)deckOpen=more.open};
  const notice=root.querySelector('[role=status]');
- toolbar.append(Object.assign(document.createElement('strong'),{textContent:'내 판정 '+tally.length+' / 102'}),$('#outLabels'));
+ toolbar.append(Object.assign(document.createElement('strong'),{textContent:'공동 판정 '+tally.length+' / 102'}),$('#outLabels'));
  const back=root.querySelector('a[href="./index.html#01"]');if(back)toolbar.append(back);
  while(toolbar.nextElementSibling&&toolbar.nextElementSibling!==$('#turns'))more.append(toolbar.nextElementSibling);
  toolbar.after(more);
@@ -571,7 +536,7 @@ function deckBind(item,x){
  if(!deckMode)return;
  const detail=item.querySelector('details');
  detail.open=true;
- detail.querySelector('summary').textContent='사유 · 여러 개 선택 가능';
+ detail.querySelector('summary').textContent=publicMode?'공개 사유 · 여러 개 선택 가능':'사유 · 여러 개 선택 가능';
  detail.querySelector('textarea').rows=1;
  const buttons=item.querySelectorAll('[data-v]');
  buttons[3].parentElement.prepend(buttons[3]);buttons[0].parentElement.append(buttons[0]);
@@ -619,10 +584,10 @@ function survey(){
  const draw=()=>{sp=0;deckOrder=[];survey()};
  const counts=[1,0,-1].map(v=>outcome[v]+' '+tally.filter(x=>x.v===v).length).join(' · ');
  layout('커뮤니티 분류 · 12월 31일','12.29–31 · 더쿠 HOT 및 펨코 포텐 · 검토 대상 102건',
- '<div class="card"><div class="row"><a href="./index.html#01">← 기존 소재 탐색</a><strong>내 판정 '+tally.length+' / 102　'+counts+'</strong><button id="outLabels">판정 JSON 저장</button><button id="loadLabels">판정 JSON 불러오기</button><input hidden id="inputLabels" type="file" accept=".json"><button id="outMd">기준 검토표 저장</button></div><p>'+(sheetMode?'판정은 연결된 시트에 저장됩니다. 저장 완료 후 창을 닫아 주세요.':'브라우저에 저장 중입니다. 자동 저장하려면 Google 시트 연결을 누르세요.')+'</p><p role="status">'+esc(surveyNotice)+'</p></div>'+
+ '<div class="card"><div class="row"><a href="./index.html#01">← 기존 소재 탐색</a><strong>공동 판정 '+tally.length+' / 102　'+counts+'</strong><button id="outLabels">판정 JSON 저장</button><button id="loadLabels">판정 JSON 불러오기</button><input hidden id="inputLabels" type="file" accept=".json"><button id="outMd">기준 검토표 저장</button></div><p>'+(publicMode?'판정과 사유는 모두에게 공유됩니다. 메모는 이 브라우저에만 남습니다.':sheetMode?'판정은 연결된 시트에 저장됩니다. 저장 완료 후 창을 닫아 주세요.':'브라우저에 저장 중입니다. 자동 저장하려면 Google 시트 연결을 누르세요.')+'</p><p role="status">'+esc(surveyNotice)+'</p></div>'+
  '<div class="boards states">'+[['미판정',102-tally.length],['판정 완료',tally.length],['전체',102]].map(([k,n])=>'<button data-work="'+k+'" '+(sm===k?'aria-current="page"':'')+'>'+k+' '+n+'</button>').join('')+'</div>'+
  '<div class="boards states">자동 분류　'+names.map(v=>'<button data-sf="'+v+'" '+(v===sf?'aria-current="page"':'')+'>'+v+' '+source.filter(x=>match(x,v)&&mine(x)).length+'</button>').join('')+'</div>'+
- '<div class="row">출처 '+menu('출처',['전체','더쿠','펨코'],sb)+' 내 판정 '+menu('판정',['전체','미판정','판정 완료','판정 변경','추천','보류','보류 A','보류 B','제외'],sm)+'<form id="find"><input aria-label="검색어" placeholder="소재·사유 검색" value="'+esc(ss)+'"><button>검색</button></form></div>'+
+ '<div class="row">출처 '+menu('출처',['전체','더쿠','펨코'],sb)+' 판정 '+menu('판정',['전체','미판정','판정 완료','판정 변경','추천','보류','보류 A','보류 B','제외'],sm)+'<form id="find"><input aria-label="검색어" placeholder="소재·사유 검색" value="'+esc(ss)+'"><button>검색</button></form></div>'+
  '<p style="margin:12px 0">추천에는 제작 완료 5건이 포함됩니다. 보류 A는 근거 확인, B는 편집 방향 판단이 필요해요. 사진은 검토용이며 재게시 허가는 별도입니다.</p><div class="row" id="turns"></div><section id="votes"></section><div class="row" id="endturns"></div>');
  main.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{sf=b.dataset.sf;draw()});
  main.querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>{sm=b.dataset.work;sf=sb='전체';ss='';draw()});
@@ -665,7 +630,13 @@ function survey(){
   md.push('','## 메모','',...all.filter(a=>a.note).map(a=>'- '+a.text+' · '+a.note));
   save('community-criteria-review.md',md.join('\n'));
  };
- deckSetup(rows,tally);sheetsLogin.mount();
+ deckSetup(rows,tally);
+ if(publicMode){
+  $('#loadLabels').style.display='none';
+  $('#loadLabels').disabled=true;
+  $('#inputLabels').disabled=true;
+  const b=document.createElement('button');b.textContent='판정 새로고침';b.onclick=pullPublic;$('#outLabels').before(b);
+ }
  for(const x of (deckMode?rows.slice(0,1):rows.slice(sp*12,sp*12+12))){
   const item=document.createElement('article'),old=votes[x.id];
   const tier={A:'보류 A',B:'보류 B',R:'추천',D:'추천 · 제작 완료',X:'제외'}[x.stage];
@@ -685,23 +656,24 @@ function survey(){
    '<p class="why"><b>'+tag+'</b>　'+esc(x.r)+'</p>'+
    '<p class="meta">'+esc(x.status||'최초 분류')+(x.done?' · 제작 표지':x.credit?' · 보도 사진':imgs.length?' · 원문 이미지':'')+'</p>'+
    '<div class="refs">'+ref(x.url?'원문':'목록',x.url||board)+ref('관련 기사',x.credit)+ref('인용 출처',x.link)+(x.done?'<a href="#05/'+x.done+'">제작본 보기 →</a>':'')+'</div></div></div>'+
-   '<details '+(old?'open':'')+'><summary>사유 선택 · 메모</summary><div class="tags">'+choices.map(t=>'<label><input type="checkbox" value="'+t+'" '+(old?.tags.includes(t)?'checked':'')+'>'+t+'</label>').join('')+'</div><textarea rows="2" aria-label="내 판정 사유" placeholder="내 기준이나 예외를 적어 주세요">'+esc(old?.note)+'</textarea></details><div class="row"><b aria-live="polite">'+(old?'내 판정 · '+(old.hold||outcome[old.v]):'미판정')+'</b><div class="states">'+[[1,'추천'],[0,'보류 A'],[0,'보류 B'],[-1,'제외']].map(([v,label])=>'<button data-v="'+v+'" '+(old?.v===v&&(v!==0||old.hold===label)?'aria-current="page"':'')+'>'+label+'</button>').join(' ')+'</div></div>';
+   '<details '+(old?'open':'')+'><summary>사유 선택 · 메모</summary><div class="tags">'+choices.map(t=>'<label><input type="checkbox" value="'+t+'" '+(old?.tags.includes(t)?'checked':'')+'>'+t+'</label>').join('')+'</div><textarea rows="2" aria-label="내 판정 사유" placeholder="내 기준이나 예외를 적어 주세요">'+esc(old?.note)+'</textarea></details><div class="row"><b aria-live="polite">'+(old?'판정 · '+(old.hold||outcome[old.v]):'미판정')+'</b><div class="states">'+[[1,'추천'],[0,'보류 A'],[0,'보류 B'],[-1,'제외']].map(([v,label])=>'<button data-v="'+v+'" '+(old?.v===v&&(v!==0||old.hold===label)?'aria-current="page"':'')+'>'+label+'</button>').join(' ')+'</div></div>';
   item.querySelectorAll('.picOpen').forEach(btn=>btn.onclick=()=>{
    const modal=document.createElement('dialog');modal.className='picModal';modal.innerHTML='<button>닫기 ×</button>';
    modal.append(btn.firstChild.cloneNode());document.body.append(modal);modal.onclick=()=>modal.close();modal.onclose=()=>modal.remove();modal.showModal();
   });
   item.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
    const tags=Array.from(item.querySelectorAll('input:checked'),el=>el.value),note=item.querySelector('textarea').value.trim();
-   if(!deckMode&&!tags.length&&!note){item.querySelector('details').open=true;item.querySelector('b').textContent='사유나 메모를 남겨 주세요';return}
+   if(!publicMode&&!deckMode&&!tags.length&&!note){item.querySelector('details').open=true;item.querySelector('b').textContent='사유나 메모를 남겨 주세요';return}
    const map=allVotes(),v=Number(b.dataset.v);
    map[x.id]={v,hold:v===0?b.textContent:null,tags,note,account:x.board,type:'커뮤니티',text:x.t,url:x.url,list:board,auto:{v:x.v,reason:x.r,stage:x.stage,previous:x.prev},at:new Date().toISOString()};
    writeVotes(map);
-   surveyNotice='저장됨 · '+x.t+' → '+b.textContent;
+   surveyNotice='판정 · '+x.t+' → '+b.textContent;
    deckDrafts.delete(x.id);
    if(deckMode){deckAdvance(rows,x,old,map[x.id].at);survey();return}
    deckUndo=[];deckOrder=[];
    const top=main.scrollTop;survey();main.scrollTop=top;
   });
+  if(publicMode)item.querySelector('textarea').placeholder='개인 메모 · 이 브라우저에만 저장';
   deckBind(item,x);$('#votes').append(item);
  }
 }
@@ -789,5 +761,5 @@ function render(){
 window.onresize=fit;
 window.onmessage=e=>{if(e.origin===location.origin&&e.data==='tm:picks')updateCounts()};
 window.onstorage=e=>{if(data&&['tm.picks.v1','tm.jobs.v1'].includes(e.key)){updateCounts();if(page==='home')home();if(page==='saved')saved()}};
-data={"static": true, "screens": [{"group": "소재 탐색", "title": "오늘의 추천 게시물", "desc": "인스타그램 추천 · 애매 · 제외 분류와 지역 필터. 평가는 임시로만 반영됩니다.", "urls": ["review.html"]}, {"group": "소재 탐색", "title": "스와이프 평가", "desc": "게시물을 한 장씩 보며 양질 · 별로 · 나중에 선택. 원본 평가 파일은 바뀌지 않습니다.", "urls": ["swipe.html"]}, {"group": "소재 탐색", "title": "BISCIT 트위터 트렌드", "desc": "저장된 47일치 트렌드를 날짜별로 탐색하고 카드를 선택합니다.", "urls": ["twitter.html"]}, {"group": "사진과 게시물", "title": "이미지 후보 검토실", "desc": "이미지별 출처와 사용 근거를 확인하고 현재 브라우저에 저장합니다.", "urls": ["images.html"]}, {"group": "사진과 게시물", "title": "게시물 검토 · 사진 편집", "desc": "현재 사용하는 갤러리입니다. 표지 교체와 사진 순서 변경은 기존 브라우저에 저장됩니다.", "urls": ["gallery/"]}, {"group": "사진과 게시물", "title": "12월 10일 기존 검수", "desc": "사진을 가로로 훑으며 캡션과 출처를 함께 봅니다. 원래 수정본 탭은 비어 있습니다.", "urls": ["./cardnews/2026-12-10/review.html"]}, {"group": "디자인과 시안", "title": "표지 디자인 비교", "desc": "낫싱 캠페인 사진 한 장으로 만든 A~G 디자인 7종입니다.", "urls": ["./cardnews/design/index.html"]}, {"group": "디자인과 시안", "title": "12월 9일 트렌드 5", "desc": "초기 카드뉴스 6장입니다. 위 번호로 한 장씩 넘겨보세요.", "urls": ["./cardnews/00.html", "./cardnews/01.html", "./cardnews/02.html", "./cardnews/03.html", "./cardnews/04.html", "./cardnews/05.html"]}, {"group": "디자인과 시안", "title": "브랜드 소식 최종안", "desc": "AI 안경부터 향수까지, 합본 표지와 개별 소식 5장입니다.", "urls": ["./cardnews/final/index.html", "./cardnews/final/00_cover.html", "./cardnews/final/01.html", "./cardnews/final/02.html", "./cardnews/final/03.html", "./cardnews/final/04.html", "./cardnews/final/05.html"]}, {"group": "디자인과 시안", "title": "12월 10일 표지 초안", "desc": "서울광장부터 리셋 쇼까지 처음 만든 표지 5종입니다.", "urls": ["./cardnews/2026-12-10/cards_draft/index.html", "./cardnews/2026-12-10/cards_draft/01.html", "./cardnews/2026-12-10/cards_draft/02.html", "./cardnews/2026-12-10/cards_draft/03.html", "./cardnews/2026-12-10/cards_draft/04.html", "./cardnews/2026-12-10/cards_draft/05.html"]}, {"group": "디자인과 시안", "title": "12월 10일 표지 수정안", "desc": "사진 구도와 제목 위치를 조정한 같은 소재의 두 번째 버전입니다.", "urls": ["./cardnews/2026-12-10/cards_v2/index.html", "./cardnews/2026-12-10/cards_v2/01.html", "./cardnews/2026-12-10/cards_v2/02.html", "./cardnews/2026-12-10/cards_v2/03.html", "./cardnews/2026-12-10/cards_v2/04.html", "./cardnews/2026-12-10/cards_v2/05.html"]}, {"group": "개별 슬라이드", "title": "12월 10일 사진 전체", "desc": "초안에 들어간 표지와 후속 사진입니다. 파일명 앞 두 자리가 게시물 번호입니다.", "urls": ["./cardnews/2026-12-10/posts_draft/01_s1.html", "./cardnews/2026-12-10/posts_draft/01_s2.html", "./cardnews/2026-12-10/posts_draft/01_s3.html", "./cardnews/2026-12-10/posts_draft/01_s4.html", "./cardnews/2026-12-10/posts_draft/01_s5.html", "./cardnews/2026-12-10/posts_draft/01_s6.html", "./cardnews/2026-12-10/posts_draft/01_s7.html", "./cardnews/2026-12-10/posts_draft/01_s8.html", "./cardnews/2026-12-10/posts_draft/02_s1.html", "./cardnews/2026-12-10/posts_draft/03_s1.html", "./cardnews/2026-12-10/posts_draft/03_s2.html", "./cardnews/2026-12-10/posts_draft/03_s3.html", "./cardnews/2026-12-10/posts_draft/03_s4.html", "./cardnews/2026-12-10/posts_draft/03_s5.html", "./cardnews/2026-12-10/posts_draft/03_s6.html", "./cardnews/2026-12-10/posts_draft/03_s7.html", "./cardnews/2026-12-10/posts_draft/03_s8.html", "./cardnews/2026-12-10/posts_draft/03_s9.html", "./cardnews/2026-12-10/posts_draft/03_s10.html", "./cardnews/2026-12-10/posts_draft/03_s11.html", "./cardnews/2026-12-10/posts_draft/04_s1.html", "./cardnews/2026-12-10/posts_draft/04_s2.html", "./cardnews/2026-12-10/posts_draft/05_s1.html"]}, {"group": "개별 슬라이드", "title": "슬립 표지 비교", "desc": "공연 사진과 대안 표지, GS아트센터 표지를 비교합니다.", "urls": ["./output/sleep-2027/cover-review/01.html", "./output/sleep-2027/cover-review/02.html", "./output/sleep-2027/cover-review/alternate.html", "./output/sleep-2027/cover-review/gs-cover.html"]}, {"group": "개별 슬라이드", "title": "12월 22일 개별 시안", "desc": "방탈출 · 고양이 · 흑비양 · ACG의 편집 전 카드입니다.", "urls": ["./output/dec22/posts/02-escape/01.html", "./output/dec22/posts/03-cats/01.html", "./output/dec22/posts/04-sheep/01.html", "./output/dec22/posts/05-acg/01.html", "./output/dec22/posts/03-cats/02.html", "./output/dec22/posts/04-sheep/02.html", "./output/dec22/posts/03-cats/03.html", "./output/dec22/posts/04-sheep/03.html"]}], "accounts": ["fastpapermag", "eyesmag", "dailyfashion_news", "hweekmag", "the_edit.co.kr", "trend__portal", "_tripgoing", "ccatch_upp", "luxmag.kr", "hipkr_", "biscit.co.kr"], "posts": [{"id": "2026-12-31-01-Akihabara", "date": "2026-12-31", "title": "아키하바라역 우유 가게 76년 만에 휴업", "community": {"published": "2026.12.30 12:46 KST", "views": 186310, "comments": 96, "recommendations": 406, "trend": "미측정", "category": "도쿄 · 로컬", "board": "에펨코리아 포텐", "topic": "https://www.fmkorea.com/best/10703449310", "note": "휴업과 폐점 예정일을 구분하고 역 안 두 매장의 소식을 확인 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-02-Minishell", "date": "2026-12-31", "title": "미니쉘 딸기와 아몬드 파는 편의점이 달라요", "community": {"published": "2026.12.30 12:57 KST", "views": 60034, "comments": 438, "recommendations": null, "trend": "미측정", "category": "생활 · 간식", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4446726880?page=2", "note": "딸기와 아몬드를 각각 어느 편의점에서 살 수 있는지 비교 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-03-Hogwarts", "date": "2026-12-31", "title": "해리 포터의 첫 사흘 4,680만 명이 봤다", "community": {"published": "2026.12.29 10:22 KST", "views": 45064, "comments": 208, "recommendations": null, "trend": "미측정", "category": "시리즈 · 기록", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4446093167?page=6", "note": "공개 첫 사흘의 집계 기간과 시청 지표 확인 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-04-Avante", "date": "2026-12-31", "title": "아반떼의 큰 화면 지도는 왜 오른쪽에?", "community": {"published": "2026.12.30 18:44 KST", "views": 621690, "comments": 1017, "recommendations": 1758, "trend": "미측정", "category": "디자인 · 자동차", "board": "에펨코리아 포텐", "topic": "https://www.fmkorea.com/best2/10704350409", "note": "지도 배치에 담긴 설계 의도를 설명 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-05-PerfectCrown", "date": "2026-12-31", "title": "〈21세기 대군부인〉 MBC 올해의 드라마상", "community": {"published": "2026.12.30 23:51 KST", "views": 40509, "comments": 660, "recommendations": null, "trend": "미측정", "category": "드라마 · 연말", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4447079789", "note": "작품상과 배우 개인상을 구분해 수상작 정리 · 사진 재게시 허가 미확인"}}], "days": ["2026-12-23", "2026-12-09"]};if(sheetMode)connectSheet();else{window.onhashchange=render;render();startFeed()}</script>
+data={"static": true, "screens": [{"group": "소재 탐색", "title": "오늘의 추천 게시물", "desc": "인스타그램 추천 · 애매 · 제외 분류와 지역 필터. 평가는 임시로만 반영됩니다.", "urls": ["review.html"]}, {"group": "소재 탐색", "title": "스와이프 평가", "desc": "게시물을 한 장씩 보며 양질 · 별로 · 나중에 선택. 원본 평가 파일은 바뀌지 않습니다.", "urls": ["swipe.html"]}, {"group": "소재 탐색", "title": "BISCIT 트위터 트렌드", "desc": "저장된 47일치 트렌드를 날짜별로 탐색하고 카드를 선택합니다.", "urls": ["twitter.html"]}, {"group": "사진과 게시물", "title": "이미지 후보 검토실", "desc": "이미지별 출처와 사용 근거를 확인하고 현재 브라우저에 저장합니다.", "urls": ["images.html"]}, {"group": "사진과 게시물", "title": "게시물 검토 · 사진 편집", "desc": "현재 사용하는 갤러리입니다. 표지 교체와 사진 순서 변경은 기존 브라우저에 저장됩니다.", "urls": ["gallery/"]}, {"group": "사진과 게시물", "title": "12월 10일 기존 검수", "desc": "사진을 가로로 훑으며 캡션과 출처를 함께 봅니다. 원래 수정본 탭은 비어 있습니다.", "urls": ["./cardnews/2026-12-10/review.html"]}, {"group": "디자인과 시안", "title": "표지 디자인 비교", "desc": "낫싱 캠페인 사진 한 장으로 만든 A~G 디자인 7종입니다.", "urls": ["./cardnews/design/index.html"]}, {"group": "디자인과 시안", "title": "12월 9일 트렌드 5", "desc": "초기 카드뉴스 6장입니다. 위 번호로 한 장씩 넘겨보세요.", "urls": ["./cardnews/00.html", "./cardnews/01.html", "./cardnews/02.html", "./cardnews/03.html", "./cardnews/04.html", "./cardnews/05.html"]}, {"group": "디자인과 시안", "title": "브랜드 소식 최종안", "desc": "AI 안경부터 향수까지, 합본 표지와 개별 소식 5장입니다.", "urls": ["./cardnews/final/index.html", "./cardnews/final/00_cover.html", "./cardnews/final/01.html", "./cardnews/final/02.html", "./cardnews/final/03.html", "./cardnews/final/04.html", "./cardnews/final/05.html"]}, {"group": "디자인과 시안", "title": "12월 10일 표지 초안", "desc": "서울광장부터 리셋 쇼까지 처음 만든 표지 5종입니다.", "urls": ["./cardnews/2026-12-10/cards_draft/index.html", "./cardnews/2026-12-10/cards_draft/01.html", "./cardnews/2026-12-10/cards_draft/02.html", "./cardnews/2026-12-10/cards_draft/03.html", "./cardnews/2026-12-10/cards_draft/04.html", "./cardnews/2026-12-10/cards_draft/05.html"]}, {"group": "디자인과 시안", "title": "12월 10일 표지 수정안", "desc": "사진 구도와 제목 위치를 조정한 같은 소재의 두 번째 버전입니다.", "urls": ["./cardnews/2026-12-10/cards_v2/index.html", "./cardnews/2026-12-10/cards_v2/01.html", "./cardnews/2026-12-10/cards_v2/02.html", "./cardnews/2026-12-10/cards_v2/03.html", "./cardnews/2026-12-10/cards_v2/04.html", "./cardnews/2026-12-10/cards_v2/05.html"]}, {"group": "개별 슬라이드", "title": "12월 10일 사진 전체", "desc": "초안에 들어간 표지와 후속 사진입니다. 파일명 앞 두 자리가 게시물 번호입니다.", "urls": ["./cardnews/2026-12-10/posts_draft/01_s1.html", "./cardnews/2026-12-10/posts_draft/01_s2.html", "./cardnews/2026-12-10/posts_draft/01_s3.html", "./cardnews/2026-12-10/posts_draft/01_s4.html", "./cardnews/2026-12-10/posts_draft/01_s5.html", "./cardnews/2026-12-10/posts_draft/01_s6.html", "./cardnews/2026-12-10/posts_draft/01_s7.html", "./cardnews/2026-12-10/posts_draft/01_s8.html", "./cardnews/2026-12-10/posts_draft/02_s1.html", "./cardnews/2026-12-10/posts_draft/03_s1.html", "./cardnews/2026-12-10/posts_draft/03_s2.html", "./cardnews/2026-12-10/posts_draft/03_s3.html", "./cardnews/2026-12-10/posts_draft/03_s4.html", "./cardnews/2026-12-10/posts_draft/03_s5.html", "./cardnews/2026-12-10/posts_draft/03_s6.html", "./cardnews/2026-12-10/posts_draft/03_s7.html", "./cardnews/2026-12-10/posts_draft/03_s8.html", "./cardnews/2026-12-10/posts_draft/03_s9.html", "./cardnews/2026-12-10/posts_draft/03_s10.html", "./cardnews/2026-12-10/posts_draft/03_s11.html", "./cardnews/2026-12-10/posts_draft/04_s1.html", "./cardnews/2026-12-10/posts_draft/04_s2.html", "./cardnews/2026-12-10/posts_draft/05_s1.html"]}, {"group": "개별 슬라이드", "title": "슬립 표지 비교", "desc": "공연 사진과 대안 표지, GS아트센터 표지를 비교합니다.", "urls": ["./output/sleep-2027/cover-review/01.html", "./output/sleep-2027/cover-review/02.html", "./output/sleep-2027/cover-review/alternate.html", "./output/sleep-2027/cover-review/gs-cover.html"]}, {"group": "개별 슬라이드", "title": "12월 22일 개별 시안", "desc": "방탈출 · 고양이 · 흑비양 · ACG의 편집 전 카드입니다.", "urls": ["./output/dec22/posts/02-escape/01.html", "./output/dec22/posts/03-cats/01.html", "./output/dec22/posts/04-sheep/01.html", "./output/dec22/posts/05-acg/01.html", "./output/dec22/posts/03-cats/02.html", "./output/dec22/posts/04-sheep/02.html", "./output/dec22/posts/03-cats/03.html", "./output/dec22/posts/04-sheep/03.html"]}], "accounts": ["fastpapermag", "eyesmag", "dailyfashion_news", "hweekmag", "the_edit.co.kr", "trend__portal", "_tripgoing", "ccatch_upp", "luxmag.kr", "hipkr_", "biscit.co.kr"], "posts": [{"id": "2026-12-31-01-Akihabara", "date": "2026-12-31", "title": "아키하바라역 우유 가게 76년 만에 휴업", "community": {"published": "2026.12.30 12:46 KST", "views": 186310, "comments": 96, "recommendations": 406, "trend": "미측정", "category": "도쿄 · 로컬", "board": "에펨코리아 포텐", "topic": "https://www.fmkorea.com/best/10703449310", "note": "휴업과 폐점 예정일을 구분하고 역 안 두 매장의 소식을 확인 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-02-Minishell", "date": "2026-12-31", "title": "미니쉘 딸기와 아몬드 파는 편의점이 달라요", "community": {"published": "2026.12.30 12:57 KST", "views": 60034, "comments": 438, "recommendations": null, "trend": "미측정", "category": "생활 · 간식", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4446726880?page=2", "note": "딸기와 아몬드를 각각 어느 편의점에서 살 수 있는지 비교 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-03-Hogwarts", "date": "2026-12-31", "title": "해리 포터의 첫 사흘 4,680만 명이 봤다", "community": {"published": "2026.12.29 10:22 KST", "views": 45064, "comments": 208, "recommendations": null, "trend": "미측정", "category": "시리즈 · 기록", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4446093167?page=6", "note": "공개 첫 사흘의 집계 기간과 시청 지표 확인 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-04-Avante", "date": "2026-12-31", "title": "아반떼의 큰 화면 지도는 왜 오른쪽에?", "community": {"published": "2026.12.30 18:44 KST", "views": 621690, "comments": 1017, "recommendations": 1758, "trend": "미측정", "category": "디자인 · 자동차", "board": "에펨코리아 포텐", "topic": "https://www.fmkorea.com/best2/10704350409", "note": "지도 배치에 담긴 설계 의도를 설명 · 사진 재게시 허가 미확인"}}, {"id": "2026-12-31-05-PerfectCrown", "date": "2026-12-31", "title": "〈21세기 대군부인〉 MBC 올해의 드라마상", "community": {"published": "2026.12.30 23:51 KST", "views": 40509, "comments": 660, "recommendations": null, "trend": "미측정", "category": "드라마 · 연말", "board": "더쿠 HOT", "topic": "https://theqoo.net/hot/4447079789", "note": "작품상과 배우 개인상을 구분해 수상작 정리 · 사진 재게시 허가 미확인"}}], "days": ["2026-12-23", "2026-12-09"]};if(publicMode)startPublic();else connectSheet();</script>
 </html>
