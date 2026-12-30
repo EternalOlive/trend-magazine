@@ -309,15 +309,110 @@ const outcome={'-2':'확인 대기','1':'추천','0':'보류','-1':'제외'};
 const choices=['정보 구체적','재가공 가능','저장할 만함','신선/독점','훅이 좋음','새 소식','팩트체크 필요','이미지 확인','타깃 애매','광고·협찬','중복','직캠·팬서비스','정보 없음','사건·사생활','타깃 아님','단순 밈','자체 큐레이션','직접 취재 필요'];
 const allVotes=()=>JSON.parse(cacheStore.getItem(surveyKey)||'{}');const activeKeys=new Set(examples.map(x=>x.id));const human=()=>Object.fromEntries(Object.entries(allVotes()).filter(([k])=>activeKeys.has(k)));
 let sf='전체',sb='전체',sp=0,sm='미판정',ss='',surveyNotice='';
+let deckMode=cacheStore.getItem(surveyKey+'.mode')!=='list',deckOrder=[],deckUndo=[],deckOpen=false;
+const deckDrafts=new Map();
+function deckRemember(item,id){
+ deckDrafts.set(id,{tags:[...item.querySelectorAll('input:checked')].map(t=>t.value),note:item.querySelector('textarea').value});
+}
+function deckSetup(rows,tally){
+ const root=$('#votes').parentElement,toolbar=document.createElement('div');
+ toolbar.className='row';
+ toolbar.innerHTML='<button id="modeCard">스와이프</button><button id="modeList">목록</button>';
+ root.prepend(toolbar);
+ $(deckMode?'#modeCard':'#modeList').setAttribute('aria-current','page');
+ for(const b of toolbar.querySelectorAll('button'))b.onclick=()=>{
+  deckMode=b.id==='modeCard';cacheStore.setItem(surveyKey+'.mode',deckMode?'card':'list');sp=0;survey();
+ };
+ if(!deckMode)return;
+ const style=document.createElement('style');
+ style.textContent='.deck.wrap{max-width:900px;padding-top:12px}.deck .row{gap:7px}.deck button[id^=mode]:not([aria-current]){background:#e2ebe7;color:#193b2f}.deck button{cursor:pointer}.deck .judgment{margin:6px 0;overflow:hidden}.deck .judgment>div:last-child{justify-content:center}.deck .judgment .states{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.deck #votes .states [data-v]{padding:12px 4px}.deck #votes .states [data-v="1"]{background:#00745e;color:white}.deck #votes .states [data-v="-1"]{background:#a43938;color:white}.deck #votes .states [data-v="0"]{background:#e7ede9;color:#174036}.deck .judgment .picOpen img{max-height:31vh;object-fit:contain}.deck .deckHint{font-size:13px;margin:8px 0;color:#49625b}.deck progress{width:100%;accent-color:#00765c;height:7px}.deck .judgment{touch-action:pan-y pinch-zoom}.deck .deckMore{margin:6px 0}.deck summary{cursor:pointer}.deck .judgment .original{margin:4px 0}.deck button:disabled{opacity:.45}';
+ toolbar.append(style);
+ root.classList.add('deck');
+ const more=document.createElement('details');more.className='deckMore';more.open=deckOpen;
+ more.innerHTML='<summary>필터 · '+esc(sm)+' / '+esc(sf)+' / '+esc(sb)+' · '+rows.length+'건</summary>';
+ more.ontoggle=()=>{if(more.isConnected)deckOpen=more.open};
+ const notice=root.querySelector('[role=status]');
+ toolbar.append(Object.assign(document.createElement('strong'),{textContent:'내 판정 '+tally.length+' / 108'}),$('#outLabels'));
+ const back=root.querySelector('a[href="./index.html#01"]');if(back)toolbar.append(back);
+ while(toolbar.nextElementSibling&&toolbar.nextElementSibling!==$('#turns'))more.append(toolbar.nextElementSibling);
+ toolbar.after(more);
+ $('#turns').innerHTML='<progress max="108" value="'+tally.length+'"></progress><button id="deckUndo">↶ 되돌리기 Z</button><button id="deckSkip">↓ 나중에</button><span class="deckHint">← 제외　→ 추천　·　A 근거 확인　B 편집 방향　·　사유 선택 가능</span>';
+ $('#endturns').replaceChildren(notice);
+ notice.className='deckHint';
+ $('#deckUndo').disabled=!deckUndo.length;
+ $('#deckUndo').onclick=()=>{
+  const u=deckUndo.pop();if(!u)return;
+  if(u.saved){
+   const map=allVotes();
+   if(map[u.id]?.at!==u.saved){surveyNotice='다른 화면에서 판정이 변경됐어요.';survey();return}
+   if(u.old)map[u.id]=u.old;else delete map[u.id];
+   cacheStore.setItem(surveyKey,JSON.stringify(map));deckDrafts.delete(u.id);
+  }
+  deckOrder=u.order;[sf,sb,sm,ss]=u.filters;surveyNotice='이전 카드로 돌아왔어요.';survey();
+ };
+ $('#deckSkip').disabled=rows.length<2;
+ $('#deckSkip').onclick=()=>{
+  const x=rows[0];deckRemember($('#votes article'),x.id);
+  deckAdvance(rows,x);surveyNotice='미판정 상태를 바꾸지 않고 뒤로 보냈어요.';survey();
+ };
+}
+function deckAdvance(rows,x,old,saved){
+ deckUndo.push({id:x.id,old,saved,filters:[sf,sb,sm,ss],order:rows.map(r=>r.id)});
+ deckOrder=rows.slice(1).map(r=>r.id).concat(x.id);
+}
+function deckBind(item,x){
+ const draft=deckDrafts.get(x.id);
+ if(draft){
+  item.querySelectorAll('input').forEach(t=>t.checked=draft.tags.includes(t.value));
+  item.querySelector('textarea').value=draft.note;
+ }
+ item.oninput=()=>deckRemember(item,x.id);
+ if(!deckMode)return;
+ item.querySelector('summary').textContent='사유 선택 · 메모 (선택)';
+ const buttons=item.querySelectorAll('[data-v]');
+ buttons[3].parentElement.prepend(buttons[3]);buttons[0].parentElement.append(buttons[0]);
+ item.querySelectorAll('img').forEach(img=>img.draggable=false);
+ item.ondragstart=e=>e.preventDefault();
+ item.style.userSelect='none';item.querySelector('textarea').style.userSelect='text';
+ let start;
+ item.onpointerdown=e=>{
+  if(!e.isPrimary||e.button||e.target.closest('a,button:not(.picOpen),details,input,textarea,select'))return;
+  start=[e.clientX,e.clientY];(e.target.closest('.picOpen')||item).setPointerCapture(e.pointerId);
+ };
+ item.onpointermove=e=>{
+  if(!start)return;
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];
+  if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy))return;
+  item.style.transform='translateX('+dx*.36+'px) rotate('+dx*.014+'deg)';
+  item.style.boxShadow='inset 0 0 0 3px '+(dx>0?'#008365':'#ba4640');
+ };
+ item.onpointercancel=()=>{start=null;item.style.transform=item.style.boxShadow=''};
+ item.onpointerup=e=>{
+  if(!start)return;
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];item.onpointercancel();
+  if(Math.abs(dx)>Math.max(60,Math.abs(dy)*1.3)){e.preventDefault();buttons[dx>0?0:3].click();}
+ };
+}
+document.addEventListener('keydown',e=>{
+ if(!deckMode||!$('#deckUndo')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ const key=({KeyA:'a',KeyB:'b',KeyZ:'z'})[e.code]||e.key.toLowerCase(),b=({'arrowleft':0,'arrowright':3,a:1,b:2})[key];
+ const target=key==='z'?$('#deckUndo'):key==='arrowdown'?$('#deckSkip'):$('#votes')?.querySelectorAll('[data-v]')[b];
+ if(target){e.preventDefault();target.click()}
+});
+
 function survey(){
  const votes=human(),names=['추천','보류 A','보류 B','확인 대기','전체','제작 완료'];
  const match=(x,v)=>v==='전체'||(v==='제작 완료'?x.done:v==='보류 A'?x.stage==='A':v==='보류 B'?x.stage==='B':outcome[x.v]===v);
  const source=examples.filter(x=>sb==='전체'||x.board===sb);
  const mine=x=>sm==='전체'||(sm==='미판정'?!votes[x.id]:sm==='판정 완료'?!!votes[x.id]:sm==='판정 변경'?votes[x.id]&&votes[x.id].v!==x.v:(outcome[votes[x.id]?.v]===sm||votes[x.id]?.hold===sm));
  const rows=source.filter(x=>match(x,sf)&&mine(x)&&(x.t+x.r+(x.summary||"")+(x.hook||"")).includes(ss));
+ if(deckMode&&deckOrder.length){
+  const rank=new Map(deckOrder.map((id,i)=>[id,i]));
+  rows.sort((a,b)=>(rank.get(a.id)??999)-(rank.get(b.id)??999));
+ }
  const tally=Object.values(votes),total=Math.max(1,Math.ceil(rows.length/12));sp=Math.min(sp,total-1);
  const menu=(id,arr,val)=>'<select aria-label="'+id+'" id="'+id+'">'+arr.map(v=>'<option '+(val===v?'selected':'')+'>'+v+'</option>').join('')+'</select>';
- const draw=()=>{sp=0;survey()};
+ const draw=()=>{sp=0;deckOrder=[];survey()};
  const counts=[1,0,-1].map(v=>outcome[v]+' '+tally.filter(x=>x.v===v).length).join(' · ');
  layout('커뮤니티 분류 · 12월 31일','12.29–31 · 더쿠 HOT 및 펨코 포텐 · 검토 대상 108건',
  '<div class="card"><div class="row"><a href="./index.html#01">← 기존 소재 탐색</a><strong>내 판정 '+tally.length+' / 108　'+counts+'</strong><button id="outLabels">판정 JSON 저장</button><button id="loadLabels">판정 JSON 불러오기</button><input hidden id="inputLabels" type="file" accept=".json"><button id="outMd">기준 검토표 저장</button></div><p>사유나 메모를 남기고 판정하면 이 브라우저에 저장됩니다. 다른 기기로 옮길 때는 JSON을 사용하세요.</p><p role="status">'+esc(surveyNotice)+'</p></div>'+
@@ -366,7 +461,8 @@ function survey(){
   md.push('','## 메모','',...all.filter(a=>a.note).map(a=>'- '+a.text+' · '+a.note));
   save('community-criteria-review.md',md.join('\n'));
  };
- for(const x of rows.slice(sp*12,sp*12+12)){
+ deckSetup(rows,tally);
+ for(const x of (deckMode?rows.slice(0,1):rows.slice(sp*12,sp*12+12))){
   const item=document.createElement('article'),old=votes[x.id];
   const tier={A:'보류 A',B:'보류 B',R:'추천',D:'추천 · 제작 완료',U:'확인 대기',X:'제외'}[x.stage];
   const url=x.done?(typeof media!=='undefined'?media[x.done].thumb:gallery()+'media/'+x.done+'/thumb.webp'):'';
@@ -392,14 +488,17 @@ function survey(){
   });
   item.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
    const tags=Array.from(item.querySelectorAll('input:checked'),el=>el.value),note=item.querySelector('textarea').value.trim();
-   if(!tags.length&&!note){item.querySelector('details').open=true;item.querySelector('b').textContent='사유나 메모를 남겨 주세요';return}
+   if(!deckMode&&!tags.length&&!note){item.querySelector('details').open=true;item.querySelector('b').textContent='사유나 메모를 남겨 주세요';return}
    const map=allVotes(),v=Number(b.dataset.v);
    map[x.id]={v,hold:v===0?b.textContent:null,tags,note,account:x.board,type:'커뮤니티',text:x.t,url:x.url,list:board,auto:{v:x.v,reason:x.r,stage:x.stage,previous:x.prev},at:new Date().toISOString()};
    cacheStore.setItem(surveyKey,JSON.stringify(map));
    surveyNotice='저장됨 · '+x.t+' → '+b.textContent;
+   deckDrafts.delete(x.id);
+   if(deckMode){deckAdvance(rows,x,old,map[x.id].at);survey();return}
+   deckUndo=[];deckOrder=[];
    const top=main.scrollTop;survey();main.scrollTop=top;
   });
-  $('#votes').append(item);
+  deckBind(item,x);$('#votes').append(item);
  }
 }
 
