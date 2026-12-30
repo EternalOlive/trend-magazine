@@ -36,11 +36,11 @@ function recentCovers(rows){
 function home(){
  const latest=data.posts.map(p=>p.date).sort().at(-1);
  layout('편집실',data.static?'공개 검토본 · 변경 사항은 이 브라우저에만 저장됩니다.':'소재부터 발행 검토까지 한곳에서 관리하세요.',
- '<div class="row"><h2>최근 제작분　<time>'+latest+'</time></h2><a href="#05">전체 보기 ↗</a></div>'+
- recentCovers(data.posts.filter(p=>p.date===latest))+
- '<div class="tiles">'+tile('01','소재 탐색','인스타그램 · 스와이프 · 트위터 · 커뮤니티','01 / DISCOVER')+
+ '<div class="tiles shortcuts">'+tile('01','소재 탐색','인스타그램 · 스와이프 · 트위터 · 커뮤니티','01 / DISCOVER')+
  tile('saved','담은 소재 '+picks().length+'건','제작 대기 '+Object.keys(readJobs()).length+'건','02 / SELECT')+
  tile('05','게시물 '+data.posts.length+'건','표지 편집 · 캡션 · 진행 상태','03 / EDIT')+'</div>'+
+ '<div class="row"><h2>최근 제작분　<time>'+latest+'</time></h2><a href="#05">전체 보기 ↗</a></div>'+
+ recentCovers(data.posts.filter(p=>p.date===latest))+
  '<div class="tiles">'+tile('04','이미지 검토','출처와 사용 근거 확인','PHOTO')+tile('07','디자인 비교','표지 7종과 이전 시안','DESIGN')+tile('archive','보관함','초안과 기존 화면 전체','ARCHIVE')+'</div>');
 }
 function archive(){
@@ -118,6 +118,21 @@ function showFrame(s,part){
  current.onload=()=>{
   if(frame!==current||url.startsWith('http'))return;
   const doc=current.contentDocument;if(!doc)return;
+  if(page==='05'){
+   const theme=doc.createElement('style');
+   theme.textContent=`
+   :root{--font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--r-panel:12px;--r-tile:12px;--r-group:12px}
+   :root:is([data-theme=white],:not([data-theme])){--c-bg:#f6f5f0;--c-label:#24241e;--c-sec:#68685f;--c-sep:#dcdad0;--c-fill:#eeede6;--sh-card:none}
+   :root[data-screen=solve]:not([data-theme=dark]){--c-acc:#a73510;--c-acc-fill:#262620;--c-acc-tint:#ffebe1}
+   .bar .brand svg{color:#ff6539}.bar .button,.toolbar button{border-radius:8px}.headline{margin:24px 0 18px}
+   `;
+   doc.head.append(theme);
+  }
+  if(page==='06'||(page==='07'||['09','10','11'].includes(page))&&url.endsWith('index.html')){
+   const style=doc.createElement('style');
+   style.textContent='body{background:#f6f5f0;color:#24241e;font-family:Malgun Gothic,sans-serif}body>h1,body>h2,figure>figcaption{color:#24241e}';
+   doc.head.append(style);
+  }
   const routes={'/index.html':'01','/swipe.html':'02','/twitter.html':'03','/images.html':'04'};
   const id=data.static?({'review.html':'01','swipe.html':'02','twitter.html':'03','images.html':'04'})[doc.location.pathname.split('/').pop()]:routes[doc.location.pathname];
   if(id&&id!==page){location.hash=id;return}
@@ -128,7 +143,7 @@ function showFrame(s,part){
    const style=doc.createElement('style');style.textContent='.w{display:flex!important;flex-wrap:wrap!important;width:auto!important;justify-content:center}figure{margin:0}';doc.head.append(style);
   }
  };
- current.src=url;viewer.append(current);fit();
+ current.src=['01','02','03','04'].includes(page)?url+(url.includes('?')?'&':'?')+'ui=1231b':url;viewer.append(current);fit();
 }
 function render(){
  const [id,part]=location.hash.slice(1).replace(/^(\d\d)-/,'$1/').split('/');
@@ -148,7 +163,10 @@ function render(){
  else if(page==='settings')settings();
  else saved();
  updateCounts();
- if(g===1)$('#tabs').insertAdjacentHTML('beforeend','<a href="./community-1231.html#survey">커뮤니티 분류</a><a href="./factcheck.html">팩트체크</a>');
+ if(g===1){
+  $('#tabs a[href="#saved"]').insertAdjacentHTML('beforebegin','<a href="./community-1231.html#survey">커뮤니티 분류</a>');
+  $('#tabs').insertAdjacentHTML('beforeend','<a href="./factcheck.html">팩트체크</a>');
+ }
  document.title=groups[g][1][page]+' · Trend Magazine';
  $('#tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
