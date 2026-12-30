@@ -145,6 +145,7 @@ function render(){
  else if(page==='settings')settings();
  else saved();
  updateCounts();
+ if(g===1)$('#tabs').insertAdjacentHTML('beforeend','<a href="./community-1231.html#survey">커뮤니티 분류</a>');
  document.title=groups[g][1][page]+' · Trend Magazine';
  $('#tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
