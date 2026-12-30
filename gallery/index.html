@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="tokens.css?v=6f8250593533bf37">
 <link rel="stylesheet" href="gallery.css?v=e527f61a682932aa">
 <script defer src="data.js?v=eb128ec8bccc6037"></script>
-<script defer src="gallery.js?v=0098de666acc6c58"></script>
+<script defer src="review-photos.js?v=1231a"></script>
+<script defer src="gallery.js?v=1231a"></script>
+<style>#options section{min-width:0;overflow-wrap:anywhere}#options section>button img{object-fit:contain;background:#0001}#pool .editorHead{flex-wrap:wrap}#poolTab{white-space:nowrap}#caption{white-space:pre-wrap}#editText{width:100%;min-height:260px;font:inherit;line-height:1.7;padding:12px;background:transparent;color:inherit}#options a{margin-right:8px}</style>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -48,7 +50,8 @@
       </nav>
       <div id="copyPane">
       <div class="actions operations"><button class="button primary" id="copy" data-icon="copy">캡션 복사</button><a id="download" class="button" data-icon="save">사진 저장</a></div>
-      <div id="caption" tabindex="0"></div>
+      <button class="button" id="changeText">캡션 수정</button>
+<textarea aria-label="캡션 수정" id="editText" hidden></textarea><div id="caption" tabindex="0"></div>
       </div>
       <div id="links" hidden></div>
       <div id="pool" hidden>
@@ -75,3 +78,4 @@
 <dialog id="zoom"><button id="exitZoom" data-icon="close" aria-label="확대 닫기"></button><img id="large" alt=""></dialog>
 <div id="toast" role="status"></div>
 </body></html>
+

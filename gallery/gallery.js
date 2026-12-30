@@ -1,4 +1,28 @@
 "use strict";
+(async function(){
+const extras=typeof editions!=='undefined'?editions:[];
+posts.unshift(...extras.filter(p=>!posts.some(q=>q.id===p.id)));
+const lego=posts.find(p=>p.id==='2026-12-23-02-DESIGN');
+if(lego&&typeof legoExtras!=='undefined')lego.candidates.push(...legoExtras);
+async function prepareCover(p,a){
+ const pic=new Image();pic.src=a.preview;await pic.decode();
+ const c=document.createElement('canvas');c.width=960;c.height=1200;
+ const ctx=c.getContext('2d');ctx.fillStyle='#102420';ctx.fillRect(0,0,960,1200);
+ const ratio=Math.min(960/pic.width,868/pic.height),w=pic.width*ratio,h=pic.height*ratio;
+ ctx.drawImage(pic,(960-w)/2,(868-h)/2,w,h);
+ ctx.fillStyle='#b6fed9';ctx.font='bold 32px sans-serif';ctx.fillText('trend.    /    '+p.date,52,938);
+ ctx.fillStyle='white';ctx.font='bold 58px "Malgun Gothic",sans-serif';
+ let lines=[''];for(const word of p.title.split(' ')){
+  let line=(lines.at(-1)+' '+word).trim();
+  if(ctx.measureText(line).width>855)lines.push(word);else lines[lines.length-1]=line
+ }
+ lines.forEach((t,i)=>ctx.fillText(t,50,1020+72*i,855));
+ a.coverURL=c.toDataURL('image/jpeg',.91)
+}
+await Promise.all(posts.flatMap(p=>p.candidates.filter(a=>a.preview).map(a=>prepareCover(p,a).catch(()=>{a.coverURL=a.preview}))));
+function creditsFor(p){
+ return [...new Set(p.refs.images.map((a,i)=>a.license&&a.name!=='©2026 The LEGO Group.'?a.name+' · '+a.page+' · '+a.license+' ('+(i?'축소':'축소 및 표지 문구 추가')+')':a.name))].join(' / ')
+}
 const $ = id => document.getElementById(id);
 const paths = {
   save:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
@@ -60,6 +84,7 @@ for(const d of dates)$("dates").add(new Option(dayLabel(d),d));
 states.forEach((s,i)=>$("status").add(new Option(s,i)));
 workflows.forEach((s,i)=>$("workflow").add(new Option(s,i)));
 function asset(p,item,cover){
+  if(item.preview)return cover?item.coverURL:item.preview;
   const i=item.index;
   const file=cover?(i?"cover-"+i:1):(i>0&&i<p.initial.length?i+1:"plain-"+i);
   return "media/"+p.id+"/"+file+".jpg?v="+p.revision;
@@ -73,8 +98,8 @@ function applyOrder(p,ids){
   p.refs.images=items;
   p.candidates=[...p.library.values()].filter(r=>!ids.includes(r.key));
   p.caption=p.originalCopy;
-  if(ids.join("\n")!==p.initial.join("\n")){
-    const credits=[...new Set(items.map(r=>r.name))].join(" / ");
+  if((ids.join("\n")!==p.initial.join("\n")&&record(p).customText===undefined)||p.updateCredit){
+    const credits=creditsFor(p);
     p.caption=p.caption.replace(/^(이미지 출처|사진) .*$/m,(_,label)=>label+"  "+credits);
     if(p.id.endsWith("04-sheep")&&ids[1]!==p.initial[1])
       p.caption=p.caption.replace(" 두 번째 사진에선 엄마와 나란히 걷는 태양이의 작은 보폭을 눈여겨보세요.","");
@@ -83,7 +108,7 @@ function applyOrder(p,ids){
   return true;
 }
 for(const p of posts){
-  p.originalCopy=p.caption;
+  p.originalCopy=record(p).customText??p.caption;
   p.library=new Map();
   [...p.refs.images,...p.candidates].forEach((r,index)=>{
     r.index=index;
@@ -136,7 +161,7 @@ function draw(){
       tile.title=p.title;
       const cover=add(tile,"span","cover");
       const img=add(cover,"img");
-      img.alt=p.title;img.loading="lazy";img.src=p.order[0]===p.initial[0]?"media/"+p.id+"/thumb.webp?v="+p.revision:photo(p,1);
+      img.alt=p.title;img.loading="lazy";img.src=p.order[0]===p.initial[0]?(p.thumb||"media/"+p.id+"/thumb.webp?v="+p.revision):photo(p,1);
       if(p.count>1)add(cover,"span","badge",p.count).prepend(icon("stack",14));
       const snippet=add(tile,"span","snippet");
       const r=record(p);
@@ -194,7 +219,7 @@ function renderCredits(p){
     add(line,"button","",i?i+1+"장 보기":"표지 보기").onclick=()=>showPhoto(i+1);
     add(line,"span","",r.name);
     external(row,r.page,"게재 페이지");
-    external(row,r.original,"원본 이미지");
+    external(row,r.original,r.original?.includes(".zip#")?"공식 ZIP":"원본 이미지");external(row,r.license,"이용 조건");
     if(r.note)add(row,"p","",r.note);
   });
   renderEditor(p);
@@ -202,7 +227,10 @@ function renderCredits(p){
 let historyStack=[], dragging=null;
 function edit(ids,n,message,remember=true){
   const p=current, previous=p.order;
-  if(!applyOrder(p,ids))return;
+  p.updateCredit=true;
+  if(!applyOrder(p,ids)){p.updateCredit=false;return}
+  p.updateCredit=false;
+  if(record(p).customText!==undefined)p.customText=p.originalCopy=p.caption;
   if(remember)historyStack.push(previous);
   resetProof();
   save();
@@ -279,7 +307,7 @@ function renderEditor(p){
     if(candidate.size)add(block,"div","",candidate.size);
     if(candidate.note)add(block,"div","",candidate.note);
     external(block,candidate.page,"게재 글");
-    external(block,candidate.original,"원본");
+    external(block,candidate.original,candidate.original?.includes(".zip#")?"공식 ZIP":"원본");external(block,candidate.license,"이용 조건");
   }
 }
 function showPhoto(n){
@@ -328,6 +356,7 @@ function refresh(p,n){
   $("result").textContent=tries?.length?
     "표지 크기·제목 명암·캡션 형식 통과"+(tries.length>1?" · 배경 보정 후 재검사 "+(tries.length-1)+"회":"")+" · 내용은 아래에서 확인하세요.":
     "이전 제작분 · 표지와 캡션을 직접 확인하세요.";
+  $("editText").hidden=true;$("caption").hidden=false;$("changeText").textContent="캡션 수정";
   $("caption").textContent=p.caption;
   $("strip").replaceChildren();
   $("strip").hidden=$("number").hidden=p.count===1;
@@ -379,7 +408,7 @@ function resetProof(){
 }
 function save(event){
   let rejected=record(current).rejected;
-  const version=JSON.stringify([current.revision,current.order]);
+  const version=JSON.stringify([current.revision,current.order,current.caption]);
   if(event?.target===$("status") && $("status").value==="1"){
     rejected=version;
     resetProof();
@@ -399,11 +428,20 @@ function save(event){
     notice("검토 완료 후 발행 단계로 옮길 수 있어요");
   }
   records[current.id]={state:Number($("status").value),workflow:Number($("workflow").value),memo:$("memo").value,order:current.order,
-    proof:proof.map(box=>box.checked),revision:current.revision,rejected};
+    proof:proof.map(box=>box.checked),revision:current.revision,rejected,customText:current.customText??record(current).customText};
   persist();
 }
 proof.forEach(box=>box.onchange=save);
 $("memo").oninput=$("status").onchange=$("workflow").onchange=save;
+$("changeText").onclick=()=>{
+ const field=$("editText");field.hidden=!field.hidden;$("caption").hidden=!field.hidden;
+ $("changeText").textContent=field.hidden?"캡션 수정":"수정 완료 · 자동 저장";
+ if(!field.hidden){field.value=current.caption;field.focus()}
+};
+$("editText").oninput=e=>{
+ current.caption=current.originalCopy=current.customText=e.target.value;
+ $("caption").textContent=current.caption;resetProof();save();
+};
 $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(current.caption);notice("캡션을 복사했어요")}
   catch{
@@ -413,7 +451,7 @@ $("copy").onclick=async()=>{
   }
 };
 $("export").onclick=()=>{
-  const rows=[["날짜","게시물","운영 단계","검토 상태","메모"],...posts.map(p=>[p.date,p.title,workflows[record(p).workflow||0],states[record(p).state],record(p).memo])];
+  const rows=[["날짜","게시물","운영 단계","검토 상태","메모","캡션","선택 사진 순서"],...posts.map(p=>[p.date,p.title,workflows[record(p).workflow||0],states[record(p).state],record(p).memo,p.caption,p.order.join("\n")])];
   const cell=s=>'"'+(/^\s*[=+\-@]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';
   const csv=rows.map(row=>row.map(cell).join(",")).join("\r\n");
   const a=document.createElement("a");
@@ -423,3 +461,6 @@ $("export").onclick=()=>{
 };
 const linkedPost=posts.find(p=>p.id===new URLSearchParams(location.hash.slice(1)).get("post"));
 if(linkedPost){session=posts.slice();openPost(linkedPost)}
+
+})().catch(e=>{document.getElementById('total').textContent="편집실 오류 · "+e.message;console.error(e)});
+
