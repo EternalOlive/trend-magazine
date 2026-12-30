@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팩트체크 · Trend Magazine</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f7f4;color:#182420;margin:0;font:15px/1.6 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#142421;color:white;padding:15px 5%}header b{font-size:22px;color:#abed94}
+main{max-width:940px;margin:32px auto;padding:0 16px}header,nav,section{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+a{color:#006950;text-underline-offset:4px}header a{color:white;margin-left:12px;text-decoration:none}
+button,select,article{background:white;border:1px solid #dae2dd;border-radius:10px;padding:8px 13px;font:inherit;color:inherit}
+button{cursor:pointer}button:hover,button.active{background:#006950;color:white}button:disabled{opacity:.45;cursor:default}
+article{margin:14px 0;padding:20px}small,p{color:#52635b}h2{font-size:19px;margin:8px 0}h1{margin-bottom:0}
+section{margin:24px 0 8px}strong{color:#006950}summary{cursor:pointer}li{margin-bottom:8px}#msg{color:#963a17}
+</style>
+<header><b>trend.</b><a href="./index.html#queue">제작 대기</a><a href="./community-1231.html#survey">커뮤니티 분류</a></header>
+<main><h1>팩트체크</h1>
+<p>제작 대기와 직접 추천한 커뮤니티 글을 모았어요. 제작 완료 글은 제외해요.</p>
+<nav><button class="active" id="out">미검증 요청 JSON 저장</button><button id="load">결과 · 판정 불러오기</button><input hidden type="file" accept=".json" id="file"><button id="backup">전체 백업</button><button id="copy">확정 원고 자료 저장</button></nav>
+<details><summary>검증을 요청하는 방법</summary>요청 JSON을 ChatGPT에 첨부하고 “제작 후보 팩트체크해줘”라고 입력하세요. 받은 결과 JSON을 불러오면 항목별 근거가 표시됩니다. 이 화면에서는 자동 검색하지 않아요. 자료는 이 브라우저에만 저장됩니다. 다른 기기에서는 전체 백업을 불러오세요.</details>
+<p role="status" id="msg"></p><section id="filters"></section><div id="cards"></div></main>
+<script>
+const $=id=>document.getElementById(id), key='trend-magazine.fact.v1', read=k=>JSON.parse(localStorage.getItem(k)||'{}')
+const catalog={"q-7": {"url": "https://theqoo.net/hot/4447079789", "done": true, "original": ""}, "q-36": {"url": "https://theqoo.net/hot/4446726880?page=2", "done": true, "original": ""}, "q-113": {"url": "https://theqoo.net/hot/4446093167?page=6", "done": true, "original": ""}, "f-243": {"url": "https://www.fmkorea.com/best/10703449310", "done": true, "original": ""}, "f-254": {"url": "https://www.fmkorea.com/best2/10704350409", "done": true, "original": ""}, "f-791": {"url": "https://www.fmkorea.com/best/10698218632", "done": false, "original": ""}, "q-1": {"url": "https://theqoo.net/hot/4447113346", "done": false, "original": ""}, "q-6": {"url": "https://theqoo.net/hot/4447081972", "done": false, "original": ""}, "q-9": {"url": "https://theqoo.net/hot/4447051265", "done": false, "original": ""}, "q-48": {"url": "https://theqoo.net/hot/4446642722?page=3", "done": false, "original": "https://m.entertain.naver.com/now/article/468/0001290846"}, "q-62": {"url": "https://theqoo.net/hot/4446556119?page=4", "done": false, "original": ""}, "q-80": {"url": "https://theqoo.net/hot/4446262635?page=5", "done": false, "original": "https://m.sports.naver.com/general/article/001/0016525682"}, "f-233": {"url": "https://www.fmkorea.com/best/10703027082", "done": false, "original": ""}, "f-292": {"url": "https://www.fmkorea.com/best/10702800131", "done": false, "original": "https://store.steampowered.com/news/app/4570720/view/661629802033188010"}, "f-311": {"url": "https://www.fmkorea.com/best/10702933584", "done": false, "original": ""}, "f-363": {"url": "https://www.fmkorea.com/best/10701939380", "done": false, "original": ""}, "f-445": {"url": "https://www.fmkorea.com/best/10699951837", "done": false, "original": ""}, "f-616": {"url": "https://www.fmkorea.com/best/10699451052", "done": false, "original": ""}, "f-848": {"url": "https://www.fmkorea.com/best/10698231879", "done": false, "original": "https://www.fntoday.co.kr/news/articleView.html?idxno=412095"}, "f-861": {"url": "https://www.fmkorea.com/best/10698314900", "done": false, "original": ""}, "q-4": {"url": "https://theqoo.net/hot/4447088333", "done": false, "original": ""}, "q-29": {"url": "https://theqoo.net/hot/4446797795?page=2", "done": false, "original": ""}, "q-74": {"url": "https://theqoo.net/hot/4446433655?page=4", "done": false, "original": ""}, "q-99": {"url": "https://theqoo.net/hot/4446156581?page=5", "done": false, "original": ""}, "f-179": {"url": "https://www.fmkorea.com/best/10704791979", "done": false, "original": ""}, "f-194": {"url": "https://www.fmkorea.com/best/10704941729", "done": false, "original": ""}, "f-214": {"url": "https://www.fmkorea.com/best/10704515045", "done": false, "original": ""}, "f-529": {"url": "https://www.fmkorea.com/best/10700261759", "done": false, "original": ""}, "f-869": {"url": "https://www.fmkorea.com/best/10697771473", "done": false, "original": ""}, "q-10": {"url": "https://theqoo.net/hot/4447017547", "done": false, "original": ""}, "q-45": {"url": "https://theqoo.net/hot/4446654517?page=3", "done": false, "original": "https://www.mbn.co.kr/news/economy/5238759"}, "q-47": {"url": "https://theqoo.net/hot/4446647030?page=3", "done": false, "original": ""}, "q-53": {"url": "https://theqoo.net/hot/4446614748?page=3", "done": false, "original": "https://m.entertain.naver.com/home/article/112/0003816570"}, "q-56": {"url": "https://theqoo.net/hot/4446609698?page=3", "done": false, "original": "https://n.news.naver.com/mnews/ranking/article/015/0005371209?ntype=RANKING&sid=001"}, "q-59": {"url": "https://theqoo.net/hot/4446596962?page=3", "done": false, "original": "https://naver.me/Gzdymch7"}, "q-71": {"url": "https://theqoo.net/hot/4446480633?page=4", "done": false, "original": ""}, "q-72": {"url": "https://theqoo.net/hot/4446454099?page=4", "done": false, "original": ""}, "q-83": {"url": "https://theqoo.net/hot/4446258844?page=5", "done": false, "original": ""}, "q-92": {"url": "https://theqoo.net/hot/4446200580?page=5", "done": false, "original": "https://naver.me/GbyZWeCo"}, "f-134": {"url": "https://www.fmkorea.com/best/10703561069", "done": false, "original": ""}, "f-175": {"url": "https://www.fmkorea.com/best/10704335159", "done": false, "original": "https://n.news.naver.com/article/016/0002743541"}, "f-185": {"url": "https://www.fmkorea.com/best/10704677620", "done": false, "original": ""}, "f-226": {"url": "https://www.fmkorea.com/best/10704284495", "done": false, "original": ""}, "f-274": {"url": "https://www.fmkorea.com/best/10704005795", "done": false, "original": ""}, "f-286": {"url": "https://www.fmkorea.com/best/10703312064", "done": false, "original": ""}, "f-456": {"url": "https://www.fmkorea.com/best/10701044231", "done": false, "original": "https://naver.me/GWWX48hB"}, "f-469": {"url": "https://www.fmkorea.com/best/10700234296", "done": false, "original": ""}, "f-496": {"url": "https://www.fmkorea.com/best/10700200053", "done": false, "original": "https://n.news.naver.com/article/243/0000107693"}, "f-536": {"url": "https://www.fmkorea.com/best/10697501248", "done": false, "original": ""}, "f-788": {"url": "https://www.fmkorea.com/best/10697907138", "done": false, "original": ""}, "f-912": {"url": "https://www.fmkorea.com/best/10697401243", "done": false, "original": ""}, "q-0": {"url": "https://theqoo.net/hot/4447138255", "done": false, "original": ""}, "q-8": {"url": "https://theqoo.net/hot/4447067329", "done": false, "original": ""}, "q-20": {"url": "https://theqoo.net/hot/4446915649?page=2", "done": false, "original": ""}, "f-165": {"url": "https://www.fmkorea.com/best/10704604645", "done": false, "original": ""}, "f-328": {"url": "https://www.fmkorea.com/best/10702120904", "done": false, "original": ""}, "f-388": {"url": "https://www.fmkorea.com/best/10698554220", "done": false, "original": ""}, "f-436": {"url": "https://www.fmkorea.com/best/10700855496", "done": false, "original": ""}, "f-601": {"url": "https://www.fmkorea.com/best/10698777325", "done": false, "original": ""}, "f-687": {"url": "https://www.fmkorea.com/best/10696889416", "done": false, "original": ""}, "f-711": {"url": "https://www.fmkorea.com/best/10698038282", "done": false, "original": ""}, "f-747": {"url": "https://www.fmkorea.com/best/10183398196", "done": false, "original": ""}, "f-879": {"url": "https://www.fmkorea.com/best/10697056078", "done": false, "original": ""}, "f-890": {"url": "https://www.fmkorea.com/best/10697964426", "done": false, "original": ""}, "q-11": {"url": "https://theqoo.net/hot/4447002964", "done": false, "original": ""}, "q-14": {"url": "https://theqoo.net/hot/4446971274", "done": false, "original": ""}, "q-17": {"url": "https://theqoo.net/hot/4446944542", "done": false, "original": ""}, "q-31": {"url": "https://theqoo.net/hot/4446789199?page=2", "done": false, "original": ""}, "q-32": {"url": "https://theqoo.net/hot/4446776195?page=2", "done": false, "original": ""}, "q-60": {"url": "https://theqoo.net/hot/4446591650?page=4", "done": false, "original": ""}, "q-69": {"url": "https://theqoo.net/hot/4446511941?page=4", "done": false, "original": ""}, "q-87": {"url": "https://theqoo.net/hot/4446233027?page=5", "done": false, "original": ""}, "q-98": {"url": "https://theqoo.net/hot/4446160732?page=5", "done": false, "original": ""}, "q-108": {"url": "https://theqoo.net/hot/4446118529?page=6", "done": false, "original": ""}, "q-112": {"url": "https://theqoo.net/hot/4446097466?page=6", "done": false, "original": ""}, "q-118": {"url": "https://theqoo.net/hot/4446068114?page=6", "done": false, "original": ""}, "f-141": {"url": "https://www.fmkorea.com/best/10678184490", "done": false, "original": ""}, "f-142": {"url": "https://www.fmkorea.com/best/10705477148", "done": false, "original": ""}, "f-143": {"url": "https://www.fmkorea.com/best/10704961284", "done": false, "original": ""}, "f-157": {"url": "https://www.fmkorea.com/best/10704906928", "done": false, "original": ""}, "f-173": {"url": "https://www.fmkorea.com/best/10703959381", "done": false, "original": ""}, "f-177": {"url": "https://www.fmkorea.com/best/10704423720", "done": false, "original": ""}, "f-219": {"url": "https://www.fmkorea.com/best/10702554699", "done": false, "original": ""}, "f-246": {"url": "https://www.fmkorea.com/best/10704073635", "done": false, "original": ""}, "f-284": {"url": "https://www.fmkorea.com/best/10703270496", "done": false, "original": ""}, "f-408": {"url": "https://www.fmkorea.com/best/10702566528", "done": false, "original": ""}, "f-420": {"url": "https://www.fmkorea.com/best/10702573058", "done": false, "original": ""}, "f-454": {"url": "https://www.fmkorea.com/best/10699444142", "done": false, "original": ""}, "f-463": {"url": "https://www.fmkorea.com/best/10700033343", "done": false, "original": ""}, "f-492": {"url": "https://www.fmkorea.com/best/10700228539", "done": false, "original": ""}, "f-531": {"url": "https://www.fmkorea.com/best/10700314442", "done": false, "original": ""}, "f-547": {"url": "https://www.fmkorea.com/best/10700248732", "done": false, "original": ""}, "f-555": {"url": "https://www.fmkorea.com/best/10699519941", "done": false, "original": ""}, "f-569": {"url": "https://www.fmkorea.com/best/10700125461", "done": false, "original": ""}, "f-580": {"url": "https://www.fmkorea.com/best/10700028473", "done": false, "original": ""}, "f-633": {"url": "https://www.fmkorea.com/best/10699195715", "done": false, "original": ""}, "f-636": {"url": "https://www.fmkorea.com/best/10698856267", "done": false, "original": ""}, "f-760": {"url": "https://www.fmkorea.com/best/10698917563", "done": false, "original": ""}, "f-883": {"url": "https://www.fmkorea.com/best/10697996056", "done": false, "original": ""}, "f-901": {"url": "https://www.fmkorea.com/best/10697293569", "done": false, "original": ""}, "f-909": {"url": "https://www.fmkorea.com/best/10697526457", "done": false, "original": ""}, "f-911": {"url": "https://www.fmkorea.com/best/10695313433", "done": false, "original": ""}, "q-42": {"url": "https://theqoo.net/hot/4446668791?page=3", "done": false, "original": ""}, "q-90": {"url": "https://theqoo.net/hot/4446208169?page=5", "done": false, "original": ""}, "f-689": {"url": "https://www.fmkorea.com/best/10698395668", "done": false, "original": ""}, "f-836": {"url": "https://www.fmkorea.com/best/10696462392", "done": false, "original": ""}, "q-84": {"url": "https://theqoo.net/hot/4446254398?page=5", "done": false, "original": ""}, "f-919": {"url": "https://www.fmkorea.com/best/10696990469", "done": false, "original": ""}}
+const states=['미검증','검증 완료','부분 확인','검증 보류','사실 오류']
+const safe=u=>typeof u==='string'&&/^https?:\/\/[^\s]+$/i.test(u)
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,label)=>safe(url)?'<a target="_blank" rel="noreferrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>':''
+let filter='전체',db,rows
+function collect(jobs,votes,extra){
+ const done=new Set(Object.values(catalog).filter(x=>x.done).map(x=>x.url))
+ const map=new Map()
+ function add(x){if(x?.title&&safe(x.url)&&!done.has(x.url))map.set(x.url,x)}
+ for(const x of Object.values(extra||{}))add(x)
+ for(const [id,v] of Object.entries(votes)){
+  const x=catalog[id]
+  if(x&&v.v===1&&v.url===x.url)add({id,title:v.text,url:x.url,source:v.account,note:v.note,original:x.original})
+ }
+ for(const x of Object.values(jobs))add({...map.get(x.url),...x})
+ return [...map.values()]
+}
+function verdict(r){
+ if(!r)return 0
+ const claims=r.claims
+ if(!Array.isArray(claims)||!claims.length||!r.checked||!claims.some(c=>c.core===true))throw Error('필수 항목 누락')
+ let state=1
+ for(const c of claims){
+  if(!c.text||typeof c.core!=='boolean'||!['확인','미확인','충돌','오류'].includes(c.result)||!Array.isArray(c.sources))throw Error('항목 형식 오류')
+  const s=c.sources
+  if(s.some(x=>!safe(x.url)||!x.origin||!x.kind||!x.evidence||!x.name))throw Error('근거 형식 오류')
+  const primary=s.find(x=>['공식','보도자료','원본'].includes(x.kind))
+  const ok=primary&&s.some(x=>x.kind==='독립취재'&&x.origin!==primary.origin&&x.url!==primary.url)
+  if(c.result==='오류'&&primary&&c.core)state=4
+  if(c.result!=='확인'||!ok)state=Math.max(state,c.core?3:2)
+ }
+ return state
+}
+function save(name,items){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}))
+ a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function commit(next){
+ try{localStorage.setItem(key,JSON.stringify(next));render()}catch{$('msg').textContent='저장 실패 · 브라우저 저장 공간을 확인하세요.'}
+}
+function current(x){return db.records[x.url]?.at(-1)}
+function state(x){return current(x)?.retry?0:verdict(current(x))}
+function render(){
+ db={extra:{},records:{},...read(key)}
+ rows=collect(read('tm.jobs.v1'),read('tm.community.criteria.20261231.v1'),db.extra)
+ const group=f=>rows.filter(x=>f==='전체'||states[state(x)]===f||current(x)?.decision===f)
+ $('filters').innerHTML=['전체',...states,'제작 확정','보류','제외'].map(f=>'<button data-filter="'+f+'" class="'+(filter===f?'active':'')+'">'+f+' '+group(f).length+'</button>').join('')
+ $('out').disabled=!group('미검증').length;$('copy').disabled=!group('제작 확정').length
+ $('cards').innerHTML=group(filter).map(x=>{
+  const i=rows.indexOf(x),r=current(x),v=state(x),q=encodeURIComponent(x.title)
+  return '<article><small>'+esc(x.source)+' · '+esc(r?.checked||'검증 전')+'</small>　<strong>'+states[v]+' '+esc(r?.decision)+'</strong><h2>'+esc(x.title)+'</h2><nav>'+link(x.url,'원문')+link('https://www.google.com/search?q='+q+'+공식','공식 자료 검색')+link('https://search.naver.com/search.naver?where=news&query='+q,'네이버 뉴스')+link('https://www.google.com/search?q='+q+'+site%3Aprtimes.jp','PR TIMES')+'</nav><p>'+esc(x.note)+'</p>'+
+  (r?report(r)+'<nav>'+['제작 확정','보류','제외','재검증'].map(d=>'<button data-i="'+i+'" '+(d==='제작 확정'&&![1,2].includes(v)?'disabled':'')+'>'+d+'</button>').join('')+'</nav>':'')+
+  ((db.records[x.url]?.length||0)>1?'<details><summary>이전 검증 기록</summary>'+db.records[x.url].slice(0,-1).map(report).join('')+'</details>':'')+'</article>'
+ }).join('')||'<article>'+(rows.length?'이 조건에 해당하는 소재가 없어요.':'아직 후보가 없어요. 커뮤니티에서 추천을 누르거나 담은 소재를 제작 대기에 추가하세요.')+'</article>'
+}
+function report(r){
+ return '<small>'+esc(r.checked)+'</small><ul>'+r.claims.map(c=>'<li><b>'+esc(c.result)+'</b> '+esc(c.text)+' · '+esc(c.finding)+'<br>'+c.sources.map(s=>link(s.url,s.name)+' '+esc(s.date)+' · '+esc(s.evidence)).join('<br>')+'</li>').join('')+'</ul><p>'+esc(r.warning)+' '+esc(r.expires)+' '+esc(r.imageRights)+'</p>'+link(r.image,'이미지 자료')
+}
+$('filters').onclick=e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;render()}}
+$('cards').onclick=e=>{
+ const x=rows[e.target.dataset.i];if(!x)return
+ const d=e.target.textContent,r=current(x)
+ r.retry=d==='재검증';r.decision=r.retry?'':d;commit(db)
+}
+$('out').onclick=()=>save('factcheck-request',rows.filter(x=>!state(x)))
+$('backup').onclick=()=>save('factcheck-backup',{version:1,items:rows,records:db.records})
+$('copy').onclick=()=>save('verified',rows.filter(x=>current(x)?.decision==='제작 확정'&&[1,2].includes(state(x))).map(x=>({title:x.title,url:x.url,checked:current(x).checked,claims:current(x).claims.filter(c=>verdict({checked:true,claims:[{...c,core:true}]})===1)})))
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ try{
+  const obj=JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')),next=structuredClone(db)
+  const items=Array.isArray(obj)?obj:obj.version===1?obj.items:obj.results?[]:collect({},obj,{})
+  if(!items.length&&!obj.results?.length&&!obj.records)throw Error()
+  for(const x of items){if(!x.title||!safe(x.url))throw Error();next.extra[x.url]=x}
+  const known=new Set([...rows,...items].map(x=>x.url))
+  const results=obj.results||Object.values(obj.records||{}).flat()
+  for(const r of results){
+   if(!known.has(r.url)&&obj.version!==1||!safe(r.url)||!verdict(r))throw Error()
+   const list=next.records[r.url]??=[]
+   if(list.at(-1)?.checked===r.checked&&JSON.stringify(list.at(-1).claims)===JSON.stringify(r.claims)&&!list.at(-1).retry)continue
+   if(list.length&&Date.parse(list.at(-1).checked)>Date.parse(r.checked))continue
+   if(obj.version!==1){delete r.decision;delete r.retry}
+   list.push(r)
+  }
+  filter='전체';$('msg').textContent='불러오기 완료';commit(next)
+ }catch{$('msg').textContent='불러오지 못했어요. 후보 URL과 결과 JSON 형식을 확인하세요.'}
+ e.target.value=''
+}
+window.onstorage=render;window.onpageshow=render
+render()
+</script></html>
