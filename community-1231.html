@@ -306,7 +306,7 @@ const examples=[{"id":"q-7","board":"더쿠","n":1,"t":"2026 MBC 연기대상 �
 const surveyKey='tm.community.criteria.20261231.v1';
 const outcome={'1':'추천','0':'보류','-1':'제외'};
 const choices=['정보 구체적','재가공 가능','저장할 만함','신선/독점','훅이 좋음','새 소식','팩트체크 필요','이미지 확인','타깃 애매','광고·협찬','중복','직캠·팬서비스','정보 없음','사건·사생활','타깃 아님','단순 밈','자체 큐레이션','직접 취재 필요'];
-const sheetMode=new URLSearchParams(location.search).get('sheet')==='1' && window.parent!==window;
+let sheetMode=new URLSearchParams(location.search).get('sheet')==='1' && window.parent!==window;
 let sheetVotes={},sheetReady=false,sheetPort,writing=false,failed=false;
 const dirty=new Set(), revisions=new Map();
 const rowLabel=x=>({R:'추천',D:'제작 완료',A:'보류 A',B:'보류 B'})[x.stage]||'';
@@ -335,12 +335,7 @@ function flushSheet(){
  }
  dirty.forEach(id=>pendingIds.add(id));dirty.clear();writing=true;reportSheet('시트 저장 중…');sheetPort.postMessage({changes});
 }
-function connectSheet(){
- main.innerHTML='<p style="padding:24px">구글 시트에서 판정을 불러오는 중…</p>';
- window.addEventListener('message',e=>{
-  if(sheetPort||e.source!==parent||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||e.data!=='tm-sheet-port'||!e.ports[0])return;
-  sheetPort=e.ports[0];
-  sheetPort.onmessage=event=>{
+const receiveSheet=event=>{
    const {rows,error}=event.data;
    if(error||!Array.isArray(rows)){
     failed=true;writing=false;reportSheet('시트 저장 실패 · 판정 JSON 저장 후 다시 열어 주세요');return;
@@ -357,12 +352,161 @@ function connectSheet(){
    if(!sheetReady){sheetReady=true;render();window.onhashchange=render}
    reportSheet('시트 연결됨 · '+Object.keys(sheetVotes).length+'건 저장');flushSheet();
   };
+
+function connectSheet(){
+ main.innerHTML='<p style="padding:24px">구글 시트에서 판정을 불러오는 중…</p>';
+ window.addEventListener('message',e=>{
+  if(sheetPort||e.source!==parent||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||e.data!=='tm-sheet-port'||!e.ports[0])return;
+  sheetPort=e.ports[0];
+  sheetPort.onmessage=receiveSheet;
   sheetPort.postMessage({changes:[]});
  });
  window.addEventListener('beforeunload',e=>{if(writing||dirty.size||failed){e.preventDefault();e.returnValue=''}});
  parent.postMessage('tm-sheet-ready','*');
 }
 const pendingIds=new Set();
+
+
+// Google Sheets v4 adapter. Only use after the user has selected the workbook.
+function directVoteStore(sheetId, getToken, transport=fetch) {
+ if(!/^[a-zA-Z0-9_-]{25,}$/.test(sheetId))throw Error('시트 주소 오류');
+ const range="'커뮤니티 판정'!";
+ const root='https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values';
+ const path=r=>'/'+encodeURIComponent(range+r);
+ async function api(url,body){
+  const token=await getToken();
+  if(!token)throw Error('Google 로그인 필요');
+  const response=await transport(root+url,{
+   method:body?'POST':'GET',cache:'no-store',redirect:'error',
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:body?JSON.stringify(body):undefined
+  });
+  if(!response.ok)throw Error('시트 요청 실패 ('+response.status+')');
+  return response.json();
+ }
+ async function read(){
+  const {values=[]}=await api(path('A1:K'));
+  const header=values.shift()||[];
+  if(header[0]!=='소재 ID'||header[1]!=='판정'||header[10]!=='버전')throw Error('커뮤니티 판정 시트를 확인해 주세요.');
+  const ids=new Set();
+  for(const row of values){
+   if(!row[0])continue;
+   if(ids.has(row[0]))throw Error('중복된 소재 ID가 있어요.');
+   ids.add(row[0]);
+   while(row.length<11)row.push('');
+  }
+  return values;
+ }
+ return async changes=>{
+  const rows=await read();
+  if(!changes.length)return {rows};
+  const data=[],insert=[],saved=new Map();
+  for(const c of changes){
+   const i=rows.findIndex(row=>row[0]===c.id);
+   if((i<0?'':rows[i][10])!==c.rev)throw Error('다른 창에서 수정됐어요.');
+   const at=new Date(Date.now()+9*3600000).toISOString().slice(0,19).replace('T',' ');
+   const row=[c.id,c.vote,c.tags,c.note,c.title,c.orig,c.board,c.url,c.auto,at,crypto.randomUUID()];
+   saved.set(c.id,row[10]);
+   if(i<0)insert.push(row);
+   else data.push({range:range+'A'+(i+2)+':K'+(i+2),values:[row]});
+  }
+  if(data.length)await api(':batchUpdate',{valueInputOption:'RAW',data});
+  if(insert.length)await api(path('A1:K')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{values:insert});
+  const result=await read();
+  for(const [id,rev] of saved)if(!result.some(r=>r[0]===id&&r[10]===rev))throw Error('저장 내역을 다시 확인해 주세요.');
+  return {rows:result};
+ };
+}
+
+const sheetsLogin=(()=>{
+ const client='1077120553398-7qoak7epmjdqf63cgmklfesrbi2n4ftj.apps.googleusercontent.com';
+ const bookKey=surveyKey+'.book';
+ const embedded=sheetMode;
+ let token='',expiry=0,book='',busy=false,reauth=false,oauth,loading;
+ function load(url){
+  return new Promise((resolve,reject)=>{
+   const s=document.createElement('script');s.src=url;s.onload=resolve;
+   s.onerror=()=>reject(Error('Google 로그인 모듈 로드 실패'));document.head.append(s);
+  });
+ }
+ function fail(e){
+  busy=false;reportSheet(e.message||'Google 연결을 완료하지 못했습니다. 다시 시도하세요.');refresh();
+ }
+ function refresh(){
+  const b=document.getElementById('sheetLogin');if(!b)return;
+  b.textContent=busy?'연결 중…':reauth?'Google 재연결':sheetMode?'시트 열기 ↗':'Google 시트 연결';
+  b.disabled=busy;
+ }
+ async function attach(id){
+  const send=directVoteStore(id,()=>Date.now()<expiry?token:null);
+  let initial;
+  try{initial=await send([])}catch(e){
+   if(!sheetMode&&cacheStore.getItem(bookKey)===id&&/403|404/.test(e.message)){
+    cacheStore.removeItem(bookKey);return choose();
+   }
+   throw e;
+  }
+  book=id;cacheStore.setItem(bookKey,id);
+  const fresh=!sheetMode;
+  const local=fresh?human():{};
+  sheetMode=true;busy=false;reauth=false;failed=false;
+  sheetPort={postMessage:async({changes})=>{
+   try{receiveSheet({data:await send(changes)})}
+   catch(e){
+    writing=false;failed=true;reauth=true;
+    pendingIds.forEach(i=>dirty.add(i));pendingIds.clear();
+    reportSheet(e.message+' · 미저장 판정은 JSON으로 백업하세요.');refresh();
+   }
+  }};
+  if(fresh){
+   deckUndo=[];deckDrafts.clear();deckOrder=[];sp=0;
+   receiveSheet({data:initial});
+   const add=Object.keys(local).filter(k=>!revisions.has(k));
+   if(add.length&&confirm('시트에 없는 브라우저 판정 '+add.length+'건도 저장할까요? 기존 시트 판정은 유지됩니다.')){
+    const map=allVotes();for(const k of add)map[k]=local[k];writeVotes(map);survey();
+   }
+  }else{reportSheet('시트 재연결됨');flushSheet()}
+  refresh();
+ }
+ function choose(){
+  const p=google.picker;
+  const view=new p.DocsView(p.ViewId.SPREADSHEETS).setOwnedByMe(true);
+  const picker=new p.PickerBuilder().setAppId(client.split('-')[0]).setOAuthToken(token)
+   .setOrigin(location.origin).setTitle('Trend Magazine · 커뮤니티 판정 시트를 선택하세요')
+   .addView(view).setCallback(r=>{
+    if(r.action==='cancel'){busy=false;refresh();reportSheet('브라우저 저장 중');return}
+    if(r.action==='picked')attach(r.docs[0].id).catch(fail);
+   }).build();
+  picker.setVisible(true);
+ }
+ function signed(r){
+  if(!r.access_token)return fail(Error('Google 로그인이 완료되지 않았습니다.'));
+  token=r.access_token;expiry=Date.now()+(Number(r.expires_in||3600)-30)*1000;
+  const id=book||cacheStore.getItem(bookKey);
+  if(id)attach(id).catch(fail);else choose();
+ }
+ function prepare(){
+  if(loading)return loading;
+  loading=Promise.all([load('https://accounts.google.com/gsi/client'),load('https://apis.google.com/js/api.js')])
+   .then(()=>new Promise((resolve,reject)=>gapi.load('picker',{callback:resolve,onerror:()=>reject(Error('Google 파일 선택기 로드 실패'))})))
+   .then(()=>{oauth=google.accounts.oauth2.initTokenClient({client_id:client,scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,callback:signed,error_callback:()=>fail(Error('Google 로그인 창을 다시 열어 주세요.'))})})
+   .catch(e=>{loading=null;fail(e)});
+  return loading;
+ }
+ function mount(){
+  if(embedded||window.top!==window||location.protocol!=='https:')return;
+  const b=document.createElement('button');b.id='sheetLogin';b.type='button';
+  document.getElementById('outLabels').before(b);refresh();
+  b.onclick=()=>{
+   if(sheetMode&&!reauth){window.open('https://docs.google.com/spreadsheets/d/'+book+'/edit','_blank','noopener');return}
+   if(!oauth){prepare();reportSheet('Google 로그인 준비 중 · 잠시 후 다시 누르세요.');return}
+   busy=true;refresh();oauth.requestAccessToken({prompt:book||cacheStore.getItem(bookKey)?'':'select_account'});
+  };
+  prepare();
+ }
+ window.addEventListener('beforeunload',e=>{if(!embedded&&(writing||dirty.size||failed)){e.preventDefault();e.returnValue=''}});
+ return {mount};
+})();
 
 const allVotes=()=>sheetMode?JSON.parse(JSON.stringify(sheetVotes)):JSON.parse(cacheStore.getItem(surveyKey)||'{}');const activeKeys=new Set(examples.map(x=>x.id));const human=()=>Object.fromEntries(Object.entries(allVotes()).filter(([k])=>activeKeys.has(k)));
 let sf='전체',sb='전체',sp=0,sm='미판정',ss='',surveyNotice='';
@@ -454,7 +598,7 @@ function deckBind(item,x){
  };
 }
 document.addEventListener('keydown',e=>{
- if(!deckMode||!$('#deckUndo')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return;
+ if(document.querySelector('.picker-dialog:not([style*="display: none"])')||!deckMode||!$('#deckUndo')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return;
  const key=({KeyA:'a',KeyB:'b',KeyZ:'z'})[e.code]||e.key.toLowerCase(),b=({'arrowleft':0,'arrowright':3,a:1,b:2})[key];
  const target=key==='z'?$('#deckUndo'):key==='arrowdown'?$('#deckSkip'):$('#votes')?.querySelectorAll('[data-v]')[b];
  if(target){e.preventDefault();target.click()}
@@ -475,7 +619,7 @@ function survey(){
  const draw=()=>{sp=0;deckOrder=[];survey()};
  const counts=[1,0,-1].map(v=>outcome[v]+' '+tally.filter(x=>x.v===v).length).join(' · ');
  layout('커뮤니티 분류 · 12월 31일','12.29–31 · 더쿠 HOT 및 펨코 포텐 · 검토 대상 102건',
- '<div class="card"><div class="row"><a href="./index.html#01">← 기존 소재 탐색</a><strong>내 판정 '+tally.length+' / 102　'+counts+'</strong><button id="outLabels">판정 JSON 저장</button><button id="loadLabels">판정 JSON 불러오기</button><input hidden id="inputLabels" type="file" accept=".json"><button id="outMd">기준 검토표 저장</button></div><p>'+(sheetMode?'판정은 연결된 시트에 저장됩니다. 저장 완료 후 창을 닫아 주세요.':'이 창은 브라우저에 저장됩니다. 구글 시트 자동 저장은 판정 시트에서 매거진 → 편집실 열기를 선택하세요.')+'</p><p role="status">'+esc(surveyNotice)+'</p></div>'+
+ '<div class="card"><div class="row"><a href="./index.html#01">← 기존 소재 탐색</a><strong>내 판정 '+tally.length+' / 102　'+counts+'</strong><button id="outLabels">판정 JSON 저장</button><button id="loadLabels">판정 JSON 불러오기</button><input hidden id="inputLabels" type="file" accept=".json"><button id="outMd">기준 검토표 저장</button></div><p>'+(sheetMode?'판정은 연결된 시트에 저장됩니다. 저장 완료 후 창을 닫아 주세요.':'브라우저에 저장 중입니다. 자동 저장하려면 Google 시트 연결을 누르세요.')+'</p><p role="status">'+esc(surveyNotice)+'</p></div>'+
  '<div class="boards states">'+[['미판정',102-tally.length],['판정 완료',tally.length],['전체',102]].map(([k,n])=>'<button data-work="'+k+'" '+(sm===k?'aria-current="page"':'')+'>'+k+' '+n+'</button>').join('')+'</div>'+
  '<div class="boards states">자동 분류　'+names.map(v=>'<button data-sf="'+v+'" '+(v===sf?'aria-current="page"':'')+'>'+v+' '+source.filter(x=>match(x,v)&&mine(x)).length+'</button>').join('')+'</div>'+
  '<div class="row">출처 '+menu('출처',['전체','더쿠','펨코'],sb)+' 내 판정 '+menu('판정',['전체','미판정','판정 완료','판정 변경','추천','보류','보류 A','보류 B','제외'],sm)+'<form id="find"><input aria-label="검색어" placeholder="소재·사유 검색" value="'+esc(ss)+'"><button>검색</button></form></div>'+
@@ -521,7 +665,7 @@ function survey(){
   md.push('','## 메모','',...all.filter(a=>a.note).map(a=>'- '+a.text+' · '+a.note));
   save('community-criteria-review.md',md.join('\n'));
  };
- deckSetup(rows,tally);
+ deckSetup(rows,tally);sheetsLogin.mount();
  for(const x of (deckMode?rows.slice(0,1):rows.slice(sp*12,sp*12+12))){
   const item=document.createElement('article'),old=votes[x.id];
   const tier={A:'보류 A',B:'보류 B',R:'추천',D:'추천 · 제작 완료',X:'제외'}[x.stage];
