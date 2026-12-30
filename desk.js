@@ -30,9 +30,8 @@ function updateCounts(){
   if(tab)tab.textContent=groups[1][1][key]+' '+count;
  }
 }
-const communityURL=p=>'./community-1231.html#05/'+encodeURIComponent(p.id);
 function recentCovers(rows){
- return '<div class="covers">'+rows.map(p=>'<a href="'+(p.thumb?communityURL(p):'#05/'+encodeURIComponent(p.id))+'"><img src="'+(p.thumb||gallery()+'media/'+encodeURIComponent(p.id)+'/thumb.webp'+galleryVersion)+'" alt="">'+esc(p.title)+'</a>').join('')+'</div>';
+ return '<div class="covers">'+rows.map(p=>'<a href="'+('#05/'+encodeURIComponent(p.id))+'"><img src="'+(p.thumb||gallery()+'media/'+encodeURIComponent(p.id)+'/thumb.webp'+galleryVersion)+'" alt="">'+esc(p.title)+'</a>').join('')+'</div>';
 }
 function home(){
  const latest=data.posts.map(p=>p.date).sort().at(-1);
@@ -91,8 +90,6 @@ function fit(){
  if(frame&&viewer.classList.contains('single'))frame.style.zoom=Math.min(1,viewer.clientWidth/1080,viewer.clientHeight/1350);
 }
 function showFrame(s,part){
- const picked=page==='05'&&data.posts.find(p=>p.id===part&&p.thumb);
- if(picked){location.replace(communityURL(picked));return}
  const idx=Number.isInteger(+part)&&s.urls[+part]?+part:0;
  let url=s.urls[idx];
  if(page==='01'||page==='02'){
@@ -121,15 +118,6 @@ function showFrame(s,part){
  current.onload=()=>{
   if(frame!==current||url.startsWith('http'))return;
   const doc=current.contentDocument;if(!doc)return;
-  if(page==='05'&&doc.querySelector('.headline')&&data.community.length){
-   const section=doc.createElement('section');
-   section.innerHTML='<h2>커뮤니티 제작본 · 2026.12.31</h2>'+recentCovers(data.community);
-   const style=doc.createElement('style');
-   style.textContent='.communityRecent .covers{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:16px 0 32px}.communityRecent a{color:inherit;text-decoration:none;font-weight:600}.communityRecent img{width:100%;display:block;border-radius:10px;margin-bottom:8px}@media(max-width:760px){.communityRecent .covers{grid-template-columns:repeat(2,1fr)}}';
-   section.className='communityRecent';section.prepend(style);
-   section.querySelectorAll('a').forEach((a,i)=>{a.href=new URL(communityURL(data.community[i]),location.href).href;a.target='_top'});
-   doc.querySelector('.headline').before(section);
-  }
   const routes={'/index.html':'01','/swipe.html':'02','/twitter.html':'03','/images.html':'04'};
   const id=data.static?({'review.html':'01','swipe.html':'02','twitter.html':'03','images.html':'04'})[doc.location.pathname.split('/').pop()]:routes[doc.location.pathname];
   if(id&&id!==page){location.hash=id;return}
@@ -169,4 +157,5 @@ window.onmessage=e=>{if(e.origin===location.origin&&e.data==='tm:picks')updateCo
 window.onstorage=e=>{if(data&&['tm.picks.v1','tm.jobs.v1'].includes(e.key)){updateCounts();if(page==='home')home();if(page==='saved')saved()}};
 Promise.all([fetch('./desk.json').then(r=>r.json()),fetch('./community-covers-1231.json').then(r=>r.json()).catch(()=>[])]).then(([result,rows])=>{
  data=result;data.community=rows.filter(p=>!data.posts.some(q=>q.id===p.id));data.posts=[...data.community,...data.posts].sort((a,b)=>b.date.localeCompare(a.date));window.onhashchange=render;render()}).catch(err=>{main.textContent='편집실을 열지 못했습니다. '+err.message});
+
 

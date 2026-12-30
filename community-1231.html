@@ -559,6 +559,8 @@ function showFrame(s,part){
  layout(item.title,item.community.board,'<div class="card"><div class="row"><a href="#community">← 소재함</a><a href="#05">전체 게시물</a></div><div class="photos">'+a.photos.map(url=>'<img src="'+url+'">').join('')+'</div><p style="white-space:pre-line;color:var(--ink);font-size:16px">'+esc(a.caption)+'</p></div>');
 }
 function render(){
+ if(/^#05(?:\/|$)/.test(location.hash)){location.replace('./index.html'+location.hash);return}
+
  const [id,part]=location.hash.slice(1).replace(/^(\d\d)-/,'$1/').split('/');
  page=groups.some(g=>Object.hasOwn(g[1],id))?id:'survey';
  const g=groups.findIndex(x=>Object.hasOwn(x[1],page));
