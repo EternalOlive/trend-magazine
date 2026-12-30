@@ -281,11 +281,11 @@ function community(filter){
  if($('#sync'))$('#sync').onclick=syncFeed;
   if(!list(cmView).length)$('.community').innerHTML='<p>해당 조건에 맞는 글이 없어요. 전체 목록에서 다른 후보를 확인하세요.</p>';
  for(const p of list(cmView)){
-  const c=p.community,card=document.createElement('article'),detail='#05/'+encodeURIComponent(p.id);
+  const c=p.community,original=examples.find(q=>q.done===p.id||(q.url&&q.url===c.topic))?.orig||c.originalTitle||p.originalTitle,card=document.createElement('article'),detail='#05/'+encodeURIComponent(p.id);
   const stat=[['조회',c.views],['댓글',c.comments],['추천',c.recommendations]].filter(([,v])=>Number.isFinite(v)).map(([label,v])=>label+' '+v.toLocaleString('ko-KR')).join(' · ');
   card.className='card';
   card.innerHTML=(!p.added?'<a href="'+detail+'"><img loading="lazy" src="'+media[p.id].thumb+'" alt=""></a>':'')+
-  '<small>'+esc(c.board)+' · '+esc(c.category)+'</small><h2>'+esc(p.title)+'</h2><p>'+esc([c.published,stat].filter(Boolean).join(' · '))+'</p><p class="reason">'+esc(c.note||('자동 '+c.state+' · '+c.reason))+'</p><div class="row"><a target="_blank" rel="noopener noreferrer" href="'+esc(c.topic)+'">원문 ↗</a>'+(!p.added?'<a href="'+detail+'">게시물 열기 →</a>':'')+'</div><div class="row"><select aria-label="소재 판정">'+options(['추천','보류','제외','담음',...(!p.added?['제작본']:[])],state(p))+'</select><button>'+(savedIds.has(p.id)?'담은 소재 보기':'담기')+'</button></div>';
+  '<small>'+esc(c.board)+' · '+esc(c.category)+'</small><h2>'+esc(p.title)+'</h2>'+(original&&original!==p.title?'<p class="original">원제　'+esc(original)+'</p>':'')+'<p>'+esc([c.published,stat].filter(Boolean).join(' · '))+'</p><p class="reason">'+esc(c.note||('자동 '+c.state+' · '+c.reason))+'</p><div class="row"><a target="_blank" rel="noopener noreferrer" href="'+esc(c.topic)+'">원문 ↗</a>'+(!p.added?'<a href="'+detail+'">게시물 열기 →</a>':'')+'</div><div class="row"><select aria-label="소재 판정">'+options(['추천','보류','제외','담음',...(!p.added?['제작본']:[])],state(p))+'</select><button>'+(savedIds.has(p.id)?'담은 소재 보기':'담기')+'</button></div>';
   const decide=v=>{
    if(v==='담음'&&!savedIds.has(p.id))cacheStore.setItem('tm.picks.v1',JSON.stringify([...picks(),{id:p.id,source:'커뮤니티',author:c.board,title:p.title,url:c.topic}]));
    if(v!=='담음'&&savedIds.has(p.id))cacheStore.setItem('tm.picks.v1',JSON.stringify(picks().filter(x=>x.id!==p.id)));
@@ -325,7 +325,7 @@ function deckSetup(rows,tally){
  };
  if(!deckMode)return;
  const style=document.createElement('style');
- style.textContent='.deck.wrap{max-width:900px;padding-top:12px}.deck .row{gap:7px}.deck button[id^=mode]:not([aria-current]){background:#e2ebe7;color:#193b2f}.deck button{cursor:pointer}.deck .judgment{margin:6px 0;overflow:hidden}.deck .judgment>div:last-child{justify-content:center}.deck .judgment .states{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.deck #votes .states [data-v]{padding:12px 4px}.deck #votes .states [data-v="1"]{background:#00745e;color:white}.deck #votes .states [data-v="-1"]{background:#a43938;color:white}.deck #votes .states [data-v="0"]{background:#e7ede9;color:#174036}.deck .judgment .picOpen img{max-height:31vh;object-fit:contain}.deck .deckHint{font-size:13px;margin:8px 0;color:#49625b}.deck progress{width:100%;accent-color:#00765c;height:7px}.deck .judgment{touch-action:pan-y pinch-zoom}.deck .deckMore{margin:6px 0}.deck summary{cursor:pointer}.deck .judgment .original{margin:4px 0}.deck button:disabled{opacity:.45}';
+ style.textContent='.deck.wrap{max-width:900px;padding-top:12px}.deck .row{gap:7px}.deck button[id^=mode]:not([aria-current]){background:#e2ebe7;color:#193b2f}.deck button{cursor:pointer}.deck .judgment{margin:6px 0;overflow:hidden}.deck .judgment>div:last-child{justify-content:center}.deck .judgment .states{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.deck #votes .states [data-v]{padding:12px 4px}.deck #votes .states [data-v="1"]{background:#00745e;color:white}.deck #votes .states [data-v="-1"]{background:#a43938;color:white}.deck #votes .states [data-v="0"]{background:#e7ede9;color:#174036}.deck .judgment .picOpen img{max-height:31vh;object-fit:contain}.deck .deckHint{font-size:13px;margin:8px 0;color:#49625b}.deck progress{width:100%;accent-color:#00765c;height:7px}.deck .judgment{touch-action:pan-y pinch-zoom}.deck .deckMore{margin:6px 0}.deck summary{cursor:pointer}.deck .judgment .original{margin:3px 0 10px;color:#53645e;font-size:13px;overflow-wrap:anywhere}.deck .judgment .tags{gap:5px;margin:6px 0}.deck .judgment .tags label{position:relative;border-radius:16px;cursor:pointer;border:1px solid #cedbd5;background:white;padding:4px 9px;color:#254437;font-size:13px}.deck .judgment .tags label:has(:checked){background:#00694f;color:white;border-color:#00694f}.deck .tags input{position:absolute;opacity:0;width:1px;height:1px}.deck .tags label:focus-within{outline:2px solid #358e79}.deck .judgment textarea{min-height:32px;margin:0;padding:6px}.deck .judgment details{margin:5px 0}.deck .judgment .reviewBody{margin:6px 0}.deck .judgment .states{gap:5px}.deck button:disabled{opacity:.45}';
  toolbar.append(style);
  root.classList.add('deck');
  const more=document.createElement('details');more.className='deckMore';more.open=deckOpen;
@@ -368,7 +368,10 @@ function deckBind(item,x){
  }
  item.oninput=()=>deckRemember(item,x.id);
  if(!deckMode)return;
- item.querySelector('summary').textContent='사유 선택 · 메모 (선택)';
+ const detail=item.querySelector('details');
+ detail.open=true;
+ detail.querySelector('summary').textContent='사유 · 여러 개 선택 가능';
+ detail.querySelector('textarea').rows=1;
  const buttons=item.querySelectorAll('[data-v]');
  buttons[3].parentElement.prepend(buttons[3]);buttons[0].parentElement.append(buttons[0]);
  item.querySelectorAll('img').forEach(img=>img.draggable=false);
@@ -394,7 +397,7 @@ function deckBind(item,x){
  };
 }
 document.addEventListener('keydown',e=>{
- if(!deckMode||!$('#deckUndo')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ if(!deckMode||!$('#deckUndo')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return;
  const key=({KeyA:'a',KeyB:'b',KeyZ:'z'})[e.code]||e.key.toLowerCase(),b=({'arrowleft':0,'arrowright':3,a:1,b:2})[key];
  const target=key==='z'?$('#deckUndo'):key==='arrowdown'?$('#deckSkip'):$('#votes')?.querySelectorAll('[data-v]')[b];
  if(target){e.preventDefault();target.click()}
@@ -405,7 +408,7 @@ function survey(){
  const match=(x,v)=>v==='전체'||(v==='제작 완료'?x.done:v==='보류 A'?x.stage==='A':v==='보류 B'?x.stage==='B':outcome[x.v]===v);
  const source=examples.filter(x=>sb==='전체'||x.board===sb);
  const mine=x=>sm==='전체'||(sm==='미판정'?!votes[x.id]:sm==='판정 완료'?!!votes[x.id]:sm==='판정 변경'?votes[x.id]&&votes[x.id].v!==x.v:(outcome[votes[x.id]?.v]===sm||votes[x.id]?.hold===sm));
- const rows=source.filter(x=>match(x,sf)&&mine(x)&&(x.t+x.r+(x.summary||"")+(x.hook||"")).includes(ss));
+ const rows=source.filter(x=>match(x,sf)&&mine(x)&&(x.t+(x.orig||"")+x.r+(x.summary||"")+(x.hook||"")).includes(ss));
  if(deckMode&&deckOrder.length){
   const rank=new Map(deckOrder.map((id,i)=>[id,i]));
   rows.sort((a,b)=>(rank.get(a.id)??999)-(rank.get(b.id)??999));
@@ -476,12 +479,12 @@ function survey(){
   item.className='card judgment';
   const board=x.board==='더쿠'?'https://theqoo.net/hot?page='+x.n:'https://www.fmkorea.com/index.php?mid=best&page='+x.n;
   item.innerHTML='<div class="row"><b class="tier">'+tier+reason+'</b><small>'+x.board+' '+x.n+'쪽 · '+esc(stat)+'</small></div>'+
-   '<div class="reviewBody '+(imgs.length?'withPic':'')+'">'+mediaBox+'<div><h2>'+esc(x.hook||x.t)+'</h2>'+
+   '<div class="reviewBody '+(imgs.length?'withPic':'')+'">'+mediaBox+'<div><h2>'+esc(x.hook||x.t)+'</h2>'+ (x.orig?'<p class="original">원제　'+esc(x.orig)+'</p>':'')+
    (x.summary?'<p class="brief">'+esc(x.summary)+'</p>':'')+
    '<p class="why"><b>'+tag+'</b>　'+esc(x.r)+'</p>'+
    '<p class="meta">'+esc(x.status||'최초 분류')+(x.done?' · 제작 표지':x.credit?' · 보도 사진':imgs.length?' · 원문 이미지':'')+'</p>'+
    '<div class="refs">'+ref(x.url?'원문':'목록',x.url||board)+ref('관련 기사',x.credit)+ref('인용 출처',x.link)+(x.done?'<a href="#05/'+x.done+'">제작본 보기 →</a>':'')+'</div></div></div>'+
-   (x.orig?'<p class="original">원제　'+esc(x.orig)+'</p>':'')+'<details '+(old?'open':'')+'><summary>사유 선택 · 메모</summary><div class="tags">'+choices.map(t=>'<label><input type="checkbox" value="'+t+'" '+(old?.tags.includes(t)?'checked':'')+'>'+t+'</label>').join('')+'</div><textarea rows="2" aria-label="내 판정 사유" placeholder="내 기준이나 예외를 적어 주세요">'+esc(old?.note)+'</textarea></details><div class="row"><b aria-live="polite">'+(old?'내 판정 · '+(old.hold||outcome[old.v]):'미판정')+'</b><div class="states">'+[[1,'추천'],[0,'보류 A'],[0,'보류 B'],[-1,'제외']].map(([v,label])=>'<button data-v="'+v+'" '+(old?.v===v&&(v!==0||old.hold===label)?'aria-current="page"':'')+'>'+label+'</button>').join(' ')+'</div></div>';
+   '<details '+(old?'open':'')+'><summary>사유 선택 · 메모</summary><div class="tags">'+choices.map(t=>'<label><input type="checkbox" value="'+t+'" '+(old?.tags.includes(t)?'checked':'')+'>'+t+'</label>').join('')+'</div><textarea rows="2" aria-label="내 판정 사유" placeholder="내 기준이나 예외를 적어 주세요">'+esc(old?.note)+'</textarea></details><div class="row"><b aria-live="polite">'+(old?'내 판정 · '+(old.hold||outcome[old.v]):'미판정')+'</b><div class="states">'+[[1,'추천'],[0,'보류 A'],[0,'보류 B'],[-1,'제외']].map(([v,label])=>'<button data-v="'+v+'" '+(old?.v===v&&(v!==0||old.hold===label)?'aria-current="page"':'')+'>'+label+'</button>').join(' ')+'</div></div>';
   item.querySelectorAll('.picOpen').forEach(btn=>btn.onclick=()=>{
    const modal=document.createElement('dialog');modal.className='picModal';modal.innerHTML='<button>닫기 ×</button>';
    modal.append(btn.firstChild.cloneNode());document.body.append(modal);modal.onclick=()=>modal.close();modal.onclose=()=>modal.remove();modal.showModal();
